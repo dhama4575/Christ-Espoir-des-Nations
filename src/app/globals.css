@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+body { @apply bg-ink text-ivory font-body antialiased; }
+h1,h2,h3 { @apply font-display; }
+
+@layer components {
+  .btn-gold { @apply inline-flex items-center justify-center rounded-full bg-gradient-to-b from-gold-light to-gold px-6 py-3 text-sm font-semibold uppercase tracking-widest text-ink shadow-glow transition hover:brightness-110; }
+  .btn-outline { @apply inline-flex items-center justify-center rounded-full border border-gold/60 px-6 py-3 text-sm font-semibold uppercase tracking-widest text-gold-light transition hover:bg-gold/10; }
+  .card { @apply rounded-2xl border border-gold/20 bg-ink-soft/80 p-6 shadow-glow backdrop-blur; }
+  .eyebrow { @apply text-xs uppercase tracking-[0.3em] text-gold; }
+  .placeholder-note { @apply rounded-lg border border-dashed border-gold/30 px-4 py-3 text-sm italic text-ivory/60; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fade-up { animation: fadeUp .9s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px);} to { opacity: 1; transform: none; } }
+}
