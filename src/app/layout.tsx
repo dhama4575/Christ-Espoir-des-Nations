@@ -8,11 +8,11 @@ export const metadata: Metadata = {
   title: "Christ Espoir des Nations (CEN)",
   description: "Plateforme numérique des Ministères Christ Espoir des Nations.",
 };
-export const viewport: Viewport = { themeColor: "#0B0A0A" };
+export const viewport: Viewport = { themeColor: "#1A0B2E" };
 
 const fonts = {
-  "--font-display": "'Cinzel', Georgia, serif",
-  "--font-body": "'Cormorant Garamond', Georgia, serif",
+  "--font-display": "'Playfair Display', Georgia, serif",
+  "--font-body": "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif",
 } as CSSProperties;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -23,7 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@400;500;600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
         />
       </head>
       <body>
