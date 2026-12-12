@@ -1,21 +1,21 @@
 import type { Config } from "tailwindcss";
-// Design system CEN : or royal, bordeaux, noir, ivoire, rouge profond (peu saturés)
+// Couleurs du ministère : violet, doré, blanc
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        gold: { DEFAULT: "#C9A24B", light: "#E6C97A", dark: "#8F6F27" },
-        bordeaux: { DEFAULT: "#5E0F1F", dark: "#3A0812" },
-        ink: { DEFAULT: "#0B0A0A", soft: "#16130F" },
-        ivory: "#F6F0E1",
-        crimson: "#8B1A24",
+        gold: { DEFAULT: "#D4AF37", light: "#F0D77A", dark: "#A8841F" },
+        bordeaux: { DEFAULT: "#5B21B6", dark: "#2E1065" },
+        ink: { DEFAULT: "#1A0B2E", soft: "#261243" },
+        ivory: "#FFFFFF",
+        crimson: "#7C3AED",
       },
       fontFamily: {
         display: ["var(--font-display)", "serif"],
-        body: ["var(--font-body)", "serif"],
+        body: ["var(--font-body)", "sans-serif"],
       },
-      boxShadow: { glow: "0 0 40px -10px rgba(201,162,75,.45)" },
+      boxShadow: { glow: "0 0 40px -12px rgba(212,175,55,.35)" },
     },
   },
   plugins: [],
