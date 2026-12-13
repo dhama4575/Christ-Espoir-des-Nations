@@ -1,1 +1,200 @@
+"use client";
 
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { supabaseBrowser } from "@/lib/supabase";
+
+type Church = {
+  id: string; slug: string; name: string; status: string;
+  address: string | null; phone: string | null; email: string | null; whatsapp: string | null;
+  description: string | null; pastor_message: string | null; service_hours: unknown;
+};
+type Pastor = {
+  slot: string; full_name: string | null; function_title: string | null;
+  phone: string | null; whatsapp: string | null; photo_path: string | null;
+};
+type News = { id: string; title: string; body: string | null; published_at: string | null };
+
+const STATUS: Record<string, string> = { mother: "Église mère", local: "Église locale", annex: "Annexe" };
+const SLOT_ORDER = ["principal", "adjoint", "pasteur_1", "pasteur_2", "pasteur_3"];
+const SLOT_LABEL: Record<string, string> = {
+  principal: "Pasteur principal", adjoint: "Pasteur adjoint",
+  pasteur_1: "Pasteur", pasteur_2: "Pasteur", pasteur_3: "Pasteur",
+};
+
+function waLink(n: string | null): string | null {
+  const d = (n ?? "").replace(/\D/g, "");
+  return d ? `https://wa.me/${d}` : null;
+}
+function photoUrl(path: string | null): string | null {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  return path && base ? `${base}/storage/v1/object/public/media/${path}` : null;
+}
+function initials(name: string): string {
+  return name.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("");
+}
+
+export default function Page() {
+  const params = useParams();
+  const slug = Array.isArray(params?.slug) ? params.slug[0] : (params?.slug as string | undefined);
+  const [state, setState] = useState<"loading" | "missing" | "ready">("loading");
+  const [church, setChurch] = useState<Church | null>(null);
+  const [pastors, setPastors] = useState<Pastor[]>([]);
+  const [news, setNews] = useState<News[]>([]);
+
+  useEffect(() => {
+    if (!slug) return;
+    (async () => {
+      try {
+        const sb = supabaseBrowser();
+        const { data, error } = await sb
+          .from("churches")
+          .select("id,slug,name,status,address,phone,email,whatsapp,description,pastor_message,service_hours")
+          .eq("slug", slug)
+          .maybeSingle();
+        if (error || !data) return setState("missing");
+        const c = data as Church;
+        setChurch(c);
+        const [p, n] = await Promise.all([
+          sb.from("church_pastors").select("slot,full_name,function_title,phone,whatsapp,photo_path").eq("church_id", c.id),
+          sb.from("announcements").select("id,title,body,published_at").eq("church_id", c.id)
+            .order("published_at", { ascending: false }).limit(5),
+        ]);
+        const list = ((p.data ?? []) as Pastor[]).filter((x) => x.full_name);
+        list.sort((a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot));
+        setPastors(list);
+        setNews((n.data ?? []) as News[]);
+        setState("ready");
+      } catch {
+        setState("missing");
+      }
+    })();
+  }, [slug]);
+
+  if (state === "loading") {
+    return <main className="mx-auto max-w-3xl px-5 py-24"><p className="text-ivory/70">Chargement...</p></main>;
+  }
+  if (state === "missing" || !church) {
+    return (
+      <main className="mx-auto max-w-3xl px-5 py-24">
+        <p className="placeholder-note">Cette église est introuvable.</p>
+        <Link href="/eglises" className="btn-outline mt-6">Voir toutes les églises</Link>
+      </main>
+    );
+  }
+
+  const hours = Array.isArray(church.service_hours) ? (church.service_hours as string[]) : [];
+  const principal = pastors.find((p) => p.slot === "principal");
+  const wa = waLink(church.whatsapp);
+
+  return (
+    <main>
+      <section className="bg-bordeaux-dark text-white">
+        <div className="mx-auto max-w-5xl px-5 py-16 text-center md:py-24">
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#F0D77A]">{STATUS[church.status] ?? church.status}</p>
+          <h1 className="mt-4 text-4xl font-semibold md:text-6xl">{church.name}</h1>
+          <div className="mx-auto mt-6 h-px w-24 bg-[#D4AF37]" />
+          {wa && (
+            <a href={wa} target="_blank" rel="noopener noreferrer"
+              className="mt-8 inline-flex items-center justify-center rounded-full bg-gradient-to-b from-[#F0D77A] to-[#D4AF37] px-7 py-3 text-sm font-semibold uppercase tracking-widest text-bordeaux-dark shadow-glow transition hover:brightness-105">
+              Écrire sur WhatsApp
+            </a>
+          )}
+        </div>
+        <div className="h-1 bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent" />
+      </section>
+
+      <div className="mx-auto max-w-5xl space-y-14 px-5 py-14">
+        {church.description && (
+          <section>
+            <p className="eyebrow">Présentation</p>
+            <h2 className="mt-2 mb-5 text-3xl text-gold-light">Notre église</h2>
+            <p className="whitespace-pre-line text-lg leading-relaxed">{church.description}</p>
+          </section>
+        )}
+
+        {church.pastor_message && (
+          <section className="rounded-2xl bg-bordeaux p-8 text-white shadow-glow">
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#F0D77A]">Mot du pasteur principal</p>
+            <p className="mt-4 whitespace-pre-line text-lg italic leading-relaxed">{church.pastor_message}</p>
+            {principal?.full_name && <p className="mt-5 font-display text-lg text-[#F0D77A]">{principal.full_name}</p>}
+          </section>
+        )}
+
+        {pastors.length > 0 && (
+          <section>
+            <p className="eyebrow">Équipe</p>
+            <h2 className="mt-2 mb-6 text-3xl text-gold-light">Notre équipe pastorale</h2>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {pastors.map((p) => {
+                const img = photoUrl(p.photo_path);
+                const pw = waLink(p.whatsapp);
+                return (
+                  <article key={p.slot} className="card text-center">
+                    {img ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={img} alt={p.full_name ?? ""} className="mx-auto h-28 w-28 rounded-full border-2 border-gold object-cover" />
+                    ) : (
+                      <div className="mx-auto flex h-28 w-28 items-center justify-center rounded-full border-2 border-gold bg-bordeaux font-display text-3xl text-white">
+                        {initials(p.full_name ?? "")}
+                      </div>
+                    )}
+                    <h3 className="mt-4 text-xl text-gold-light">{p.full_name}</h3>
+                    <p className="text-sm text-ivory/70">{p.function_title || SLOT_LABEL[p.slot] || "Pasteur"}</p>
+                    <div className="mt-4 flex flex-wrap justify-center gap-2">
+                      {p.phone && <a href={`tel:${p.phone.replace(/\s/g, "")}`} className="btn-outline px-4 py-2 text-xs">Appeler</a>}
+                      {pw && <a href={pw} target="_blank" rel="noopener noreferrer" className="btn-gold px-4 py-2 text-xs">WhatsApp</a>}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        <section>
+          <p className="eyebrow">Informations</p>
+          <h2 className="mt-2 mb-6 text-3xl text-gold-light">Horaires et contact</h2>
+          <div className="grid gap-5 md:grid-cols-2">
+            <div className="card">
+              <h3 className="text-xl text-gold-light">Horaires des cultes</h3>
+              {hours.length > 0 ? (
+                <ul className="mt-3 space-y-1">{hours.map((h, i) => <li key={i}>{h}</li>)}</ul>
+              ) : (
+                <p className="placeholder-note mt-3">Horaires à compléter.</p>
+              )}
+            </div>
+            <div className="card">
+              <h3 className="text-xl text-gold-light">Contact</h3>
+              <dl className="mt-3 space-y-1 text-sm">
+                <div><dt className="inline text-ivory/60">Adresse : </dt><dd className="inline">{church.address ?? "À compléter"}</dd></div>
+                <div><dt className="inline text-ivory/60">Téléphone : </dt><dd className="inline">{church.phone ?? "À compléter"}</dd></div>
+                <div><dt className="inline text-ivory/60">E-mail : </dt><dd className="inline">{church.email ?? "À compléter"}</dd></div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <p className="eyebrow">Actualités</p>
+          <h2 className="mt-2 mb-6 text-3xl text-gold-light">Les nouvelles de l'église</h2>
+          {news.length === 0 && <p className="placeholder-note">Aucune actualité publiée pour le moment.</p>}
+          <div className="space-y-5">
+            {news.map((a) => (
+              <article key={a.id} className="card">
+                {a.published_at && (
+                  <p className="eyebrow">{new Date(a.published_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</p>
+                )}
+                <h3 className="mt-2 text-xl text-gold-light">{a.title}</h3>
+                {a.body && <p className="mt-2 whitespace-pre-line leading-relaxed">{a.body}</p>}
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <Link href="/eglises" className="btn-outline">Toutes les églises</Link>
+      </div>
+    </main>
+  );
+}
