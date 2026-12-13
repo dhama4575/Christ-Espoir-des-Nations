@@ -88,7 +88,10 @@ export default function Page() {
           {(state.roles.includes("super_admin") || state.roles.includes("international")) && (
             <div className="card">
               <p className="eyebrow">Outils</p>
-              <Link href="/espace/annonces" className="btn-gold mt-4">Gérer les annonces nationales</Link>
+              <div className="mt-4 flex flex-col gap-3">
+                <Link href="/espace/annonces" className="btn-gold">Gérer les annonces nationales</Link>
+                <Link href="/espace/eglises" className="btn-gold">Gérer les églises</Link>
+              </div>
             </div>
           )}
           <p className="placeholder-note">
