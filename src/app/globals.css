@@ -2,16 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: dark; }
+:root { color-scheme: light; }
+html { scroll-behavior: smooth; }
 body { @apply bg-ink text-ivory font-body antialiased; }
 h1,h2,h3 { @apply font-display; }
 
 @layer components {
-  .btn-gold { @apply inline-flex items-center justify-center rounded-full bg-gradient-to-b from-gold-light to-gold px-6 py-3 text-sm font-semibold uppercase tracking-widest text-ink shadow-glow transition hover:brightness-110; }
-  .btn-outline { @apply inline-flex items-center justify-center rounded-full border border-gold/60 px-6 py-3 text-sm font-semibold uppercase tracking-widest text-gold-light transition hover:bg-gold/10; }
-  .card { @apply rounded-2xl border border-gold/20 bg-ink-soft/80 p-6 shadow-glow backdrop-blur; }
-  .eyebrow { @apply text-xs uppercase tracking-[0.3em] text-gold; }
-  .placeholder-note { @apply rounded-lg border border-dashed border-gold/30 px-4 py-3 text-sm italic text-ivory/60; }
+  .btn-gold { @apply inline-flex items-center justify-center rounded-full bg-gradient-to-b from-[#6D28D9] to-[#4C1D95] px-6 py-3 text-sm font-semibold uppercase tracking-widest text-white shadow-glow ring-1 ring-gold/60 transition hover:brightness-110; }
+  .btn-outline { @apply inline-flex items-center justify-center rounded-full border border-bordeaux/50 px-6 py-3 text-sm font-semibold uppercase tracking-widest text-bordeaux transition hover:bg-bordeaux/10; }
+  .card { @apply rounded-2xl border border-bordeaux/15 bg-white p-6 shadow-glow; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.25em] text-gold-dark; }
+  .placeholder-note { @apply rounded-lg border border-dashed border-gold/50 bg-ink-soft px-4 py-3 text-sm italic text-ivory/70; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .fade-up { animation: fadeUp .9s ease both; }
