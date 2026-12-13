@@ -1,0 +1,96 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { supabaseBrowser } from "@/lib/supabase";
+
+const ROLE_LABELS: Record<string, string> = {
+  super_admin: "Super administrateur national",
+  international: "Direction internationale",
+  regional: "Responsable régional",
+  church_admin: "Administrateur d'église",
+  pastor: "Pasteur ou responsable",
+  member: "Fidèle",
+};
+
+type State =
+  | { status: "loading" }
+  | { status: "out" }
+  | { status: "in"; email: string; name: string; roles: string[] }
+  | { status: "error" };
+
+export default function Page() {
+  const [state, setState] = useState<State>({ status: "loading" });
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const sb = supabaseBrowser();
+        const { data } = await sb.auth.getUser();
+        if (!data.user) return setState({ status: "out" });
+        const [roles, profile] = await Promise.all([
+          sb.from("user_roles").select("role"),
+          sb.from("profiles").select("first_name,last_name").eq("id", data.user.id).maybeSingle(),
+        ]);
+        const name = [profile.data?.first_name, profile.data?.last_name].filter(Boolean).join(" ");
+        setState({
+          status: "in",
+          email: data.user.email ?? "",
+          name,
+          roles: (roles.data ?? []).map((r: { role: string }) => r.role),
+        });
+      } catch {
+        setState({ status: "error" });
+      }
+    })();
+  }, []);
+
+  async function logout() {
+    await supabaseBrowser().auth.signOut();
+    setState({ status: "out" });
+  }
+
+  return (
+    <main className="mx-auto max-w-3xl px-5 py-16">
+      <p className="eyebrow">Espace réservé</p>
+      <h1 className="mt-2 mb-8 text-4xl text-gold-light">Mon espace</h1>
+
+      {state.status === "loading" && <p className="text-ivory/70">Chargement...</p>}
+      {state.status === "error" && <p className="placeholder-note">Impossible de charger votre espace pour le moment.</p>}
+
+      {state.status === "out" && (
+        <div className="card">
+          <p>Vous n'êtes pas connecté.</p>
+          <Link href="/connexion" className="btn-gold mt-5">Se connecter</Link>
+        </div>
+      )}
+
+      {state.status === "in" && (
+        <div className="space-y-6">
+          <div className="card">
+            <p className="eyebrow">Compte</p>
+            <p className="mt-2 text-xl">{state.name || state.email}</p>
+            <p className="text-sm text-ivory/70">{state.email}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {state.roles.length > 0 ? (
+                state.roles.map((r) => (
+                  <span key={r} className="rounded-full border border-gold/50 px-3 py-1 text-sm text-gold-light">
+                    {ROLE_LABELS[r] ?? r}
+                  </span>
+                ))
+              ) : (
+                <span className="text-sm text-ivory/70">
+                  Aucun rôle n'est attribué à ce compte. Contactez l'administrateur.
+                </span>
+              )}
+            </div>
+          </div>
+          <p className="placeholder-note">
+            Les outils de gestion (églises, annonces, cultes en ligne) arrivent dans les prochaines étapes.
+          </p>
+          <button onClick={logout} className="btn-outline">Se déconnecter</button>
+        </div>
+      )}
+    </main>
+  );
+}
