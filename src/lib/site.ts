@@ -48,6 +48,7 @@ export const NAV = [
   { href: "/enseignements", label: "Enseignements" },
   { href: "/galerie", label: "Galerie" },
   { href: "/declaration-de-foi", label: "Déclaration de foi" },
+  { href: "/connexion", label: "Connexion" },
 ];
 
 export const FAITH = [
