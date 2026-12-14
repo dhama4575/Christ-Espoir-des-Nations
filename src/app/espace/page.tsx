@@ -94,7 +94,10 @@ export default function Page() {
                   <Link href="/espace/annonces" className="btn-gold">Gérer les annonces nationales</Link>
                 )}
                 {state.roles.some((r) => ["super_admin", "international", "church_admin", "pastor"].includes(r)) && (
-                  <Link href="/espace/eglises" className="btn-gold">Gérer les églises</Link>
+                  <>
+                    <Link href="/espace/eglises" className="btn-gold">Gérer les églises</Link>
+                    <Link href="/espace/contenu" className="btn-gold">Publier du contenu</Link>
+                  </>
                 )}
                 {state.roles.includes("super_admin") && (
                   <Link href="/espace/comptes" className="btn-gold">Gérer les comptes</Link>
