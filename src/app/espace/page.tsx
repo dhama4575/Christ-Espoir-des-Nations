@@ -10,6 +10,7 @@ const ROLE_LABELS: Record<string, string> = {
   regional: "Responsable régional",
   church_admin: "Administrateur d'église",
   pastor: "Pasteur ou responsable",
+  secretary: "Secrétariat de l'Évêché",
   member: "Fidèle",
 };
 
@@ -85,12 +86,19 @@ export default function Page() {
               )}
             </div>
           </div>
-          {(state.roles.includes("super_admin") || state.roles.includes("international")) && (
+          {(state.roles.some((r) => ["super_admin", "international", "secretary", "church_admin", "pastor"].includes(r))) && (
             <div className="card">
               <p className="eyebrow">Outils</p>
               <div className="mt-4 flex flex-col gap-3">
-                <Link href="/espace/annonces" className="btn-gold">Gérer les annonces nationales</Link>
-                <Link href="/espace/eglises" className="btn-gold">Gérer les églises</Link>
+                {state.roles.some((r) => ["super_admin", "international", "secretary"].includes(r)) && (
+                  <Link href="/espace/annonces" className="btn-gold">Gérer les annonces nationales</Link>
+                )}
+                {state.roles.some((r) => ["super_admin", "international", "church_admin", "pastor"].includes(r)) && (
+                  <Link href="/espace/eglises" className="btn-gold">Gérer les églises</Link>
+                )}
+                {state.roles.includes("super_admin") && (
+                  <Link href="/espace/comptes" className="btn-gold">Gérer les comptes</Link>
+                )}
               </div>
             </div>
           )}
