@@ -34,7 +34,7 @@ export default function Page() {
         if (data.user) {
           setUserId(data.user.id);
           const { data: roles } = await sb.from("user_roles").select("role");
-          const ok = (roles ?? []).some((r: { role: string }) => r.role === "super_admin" || r.role === "international");
+          const ok = (roles ?? []).some((r: { role: string }) => r.role === "super_admin" || r.role === "international" || r.role === "secretary");
           setAllowed(ok);
           if (ok) await loadItems();
         }
@@ -92,7 +92,7 @@ export default function Page() {
       )}
 
       {ready && userId && !allowed && (
-        <p className="placeholder-note">Cette page est réservée à la direction nationale.</p>
+        <p className="placeholder-note">Cette page est réservée à la direction nationale et au secrétariat.</p>
       )}
 
       {ready && userId && allowed && (
