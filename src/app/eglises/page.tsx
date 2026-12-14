@@ -1,9 +1,9 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { supabaseBrowser } from "@/lib/supabase";
+import { supabaseServer } from "@/lib/supabase-server";
 import { CHURCHES } from "@/lib/site";
+
+export const revalidate = 30;
+export const metadata = { title: "Nos églises · CEN" };
 
 type Row = {
   id: string; slug: string; name: string; status: string;
@@ -16,28 +16,25 @@ const FALLBACK_STATUS: Record<string, string> = { "Église mère": "mother", "É
 
 const TBD = <span className="italic text-ivory/50">À compléter</span>;
 
-export default function Page() {
-  const [rows, setRows] = useState<Row[]>(
-    CHURCHES.map((c) => ({
-      id: c.slug, slug: c.slug, name: c.name, status: FALLBACK_STATUS[c.status] ?? "local",
-      address: null, phone: null, service_hours: [],
-    }))
-  );
+async function loadRows(): Promise<Row[]> {
+  try {
+    const { data, error } = await supabaseServer()
+      .from("churches")
+      .select("id,slug,name,status,address,phone,service_hours");
+    if (!error && data && data.length > 0) {
+      return (data as Row[]).sort((a, b) => (ORDER[a.status] ?? 9) - (ORDER[b.status] ?? 9));
+    }
+  } catch {
+    /* on utilise la liste de base */
+  }
+  return CHURCHES.map((c) => ({
+    id: c.slug, slug: c.slug, name: c.name, status: FALLBACK_STATUS[c.status] ?? "local",
+    address: null, phone: null, service_hours: [],
+  }));
+}
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const { data, error } = await supabaseBrowser()
-          .from("churches")
-          .select("id,slug,name,status,address,phone,service_hours");
-        if (error || !data || data.length === 0) return;
-        setRows((data as Row[]).sort((a, b) => (ORDER[a.status] ?? 9) - (ORDER[b.status] ?? 9)));
-      } catch {
-        /* on garde la liste de base */
-      }
-    })();
-  }, []);
-
+export default async function Page() {
+  const rows = await loadRows();
   return (
     <main className="mx-auto max-w-6xl px-5 py-16">
       <p className="eyebrow">Implantations</p>
