@@ -15,6 +15,13 @@ type Pastor = {
   phone: string | null; whatsapp: string | null; photo_path: string | null;
 };
 type News = { id: string; title: string; body: string | null; published_at: string | null };
+type Ev = { id: string; title: string; category: string; description: string | null; starts_at: string; location: string | null };
+type Media = { id: string; kind: string; title: string | null; storage_path: string | null; youtube_id: string | null };
+
+const CATS: Record<string, string> = {
+  evenement: "Événement", culte: "Culte", priere: "Programme de prière",
+  chorale: "Chorale", femmes: "Activités des femmes", jeunes: "Activités des jeunes",
+};
 
 const STATUS: Record<string, string> = { mother: "Église mère", local: "Église locale", annex: "Annexe" };
 const SLOT_ORDER = ["principal", "adjoint", "pasteur_1", "pasteur_2", "pasteur_3"];
@@ -42,6 +49,8 @@ export default function Page() {
   const [church, setChurch] = useState<Church | null>(null);
   const [pastors, setPastors] = useState<Pastor[]>([]);
   const [news, setNews] = useState<News[]>([]);
+  const [events, setEvents] = useState<Ev[]>([]);
+  const [media, setMedia] = useState<Media[]>([]);
 
   useEffect(() => {
     if (!slug) return;
@@ -56,15 +65,22 @@ export default function Page() {
         if (error || !data) return setState("missing");
         const c = data as Church;
         setChurch(c);
-        const [p, n] = await Promise.all([
+        const since = new Date(Date.now() - 6 * 3600 * 1000).toISOString();
+        const [p, n, ev, md] = await Promise.all([
           sb.from("church_pastors").select("slot,full_name,function_title,phone,whatsapp,photo_path").eq("church_id", c.id),
           sb.from("announcements").select("id,title,body,published_at").eq("church_id", c.id)
             .order("published_at", { ascending: false }).limit(5),
+          sb.from("events").select("id,title,category,description,starts_at,location").eq("church_id", c.id)
+            .gte("starts_at", since).order("starts_at", { ascending: true }).limit(6),
+          sb.from("church_media").select("id,kind,title,storage_path,youtube_id").eq("church_id", c.id)
+            .order("created_at", { ascending: false }).limit(24),
         ]);
         const list = ((p.data ?? []) as Pastor[]).filter((x) => x.full_name);
         list.sort((a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot));
         setPastors(list);
         setNews((n.data ?? []) as News[]);
+        setEvents((ev.data ?? []) as Ev[]);
+        setMedia((md.data ?? []) as Media[]);
         setState("ready");
       } catch {
         setState("missing");
@@ -87,6 +103,8 @@ export default function Page() {
   const hours = Array.isArray(church.service_hours) ? (church.service_hours as string[]) : [];
   const principal = pastors.find((p) => p.slot === "principal");
   const wa = waLink(church.whatsapp);
+  const photos = media.filter((m) => m.kind === "photo");
+  const videos = media.filter((m) => m.kind === "video").slice(0, 3);
 
   return (
     <main>
@@ -175,6 +193,58 @@ export default function Page() {
             </div>
           </div>
         </section>
+
+        {events.length > 0 && (
+          <section>
+            <p className="eyebrow">Calendrier</p>
+            <h2 className="mt-2 mb-6 text-3xl text-gold-light">Prochains programmes</h2>
+            <div className="space-y-4">
+              {events.map((x) => (
+                <article key={x.id} className="card">
+                  <p className="eyebrow">{CATS[x.category] ?? x.category}</p>
+                  <h3 className="mt-2 text-xl text-gold-light">{x.title}</h3>
+                  <p className="mt-1 text-sm text-ivory/70">
+                    {new Date(x.starts_at).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}
+                    {x.location ? " · " + x.location : ""}
+                  </p>
+                  {x.description && <p className="mt-2 whitespace-pre-line leading-relaxed">{x.description}</p>}
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {photos.length > 0 && (
+          <section>
+            <p className="eyebrow">Galerie</p>
+            <h2 className="mt-2 mb-6 text-3xl text-gold-light">Photos</h2>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+              {photos.map((p) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={p.id} src={photoUrl(p.storage_path) ?? ""} alt={p.title ?? "Photo de l'église"} loading="lazy" className="h-44 w-full rounded-xl object-cover shadow-glow" />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {videos.length > 0 && (
+          <section>
+            <p className="eyebrow">Vidéos</p>
+            <h2 className="mt-2 mb-6 text-3xl text-gold-light">À regarder</h2>
+            <div className="grid gap-5 md:grid-cols-2">
+              {videos.map((v) => (
+                <div key={v.id} className="card overflow-hidden p-0">
+                  <iframe
+                    src={`https://www.youtube-nocookie.com/embed/${v.youtube_id}`}
+                    title={v.title ?? "Vidéo"} loading="lazy" allowFullScreen
+                    className="aspect-video w-full"
+                  />
+                  {v.title && <p className="p-4 text-sm">{v.title}</p>}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section>
           <p className="eyebrow">Actualités</p>
