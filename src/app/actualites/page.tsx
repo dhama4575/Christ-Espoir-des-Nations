@@ -14,6 +14,7 @@ export default async function Page() {
       .select("id,title,body,published_at")
       .is("church_id", null)
       .eq("visibility", "public")
+      .eq("category", "annonce")
       .order("published_at", { ascending: false })
       .limit(30);
     if (error) failed = true;
