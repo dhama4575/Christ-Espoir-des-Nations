@@ -13,6 +13,7 @@ type Church = {
 type Pastor = {
   slot: string; full_name: string | null; function_title: string | null;
   phone: string | null; whatsapp: string | null; photo_path: string | null;
+  available: boolean | null; available_until: string | null; availability_note: string | null;
 };
 type News = { id: string; title: string; body: string | null; published_at: string | null };
 type Ev = { id: string; title: string; category: string; description: string | null; starts_at: string; location: string | null };
@@ -82,7 +83,7 @@ export default async function Page({ params }: Props) {
 
   const since = new Date(Date.now() - 6 * 3600 * 1000).toISOString();
   const [p, n, ev, md] = await Promise.all([
-    sb.from("church_pastors").select("slot,full_name,function_title,phone,whatsapp,photo_path").eq("church_id", c.id),
+    sb.from("church_pastors").select("slot,full_name,function_title,phone,whatsapp,photo_path,available,available_until,availability_note").eq("church_id", c.id),
     sb.from("announcements").select("id,title,body,published_at").eq("church_id", c.id)
       .order("published_at", { ascending: false }).limit(5),
     sb.from("events").select("id,title,category,description,starts_at,location").eq("church_id", c.id)
@@ -145,6 +146,7 @@ export default async function Page({ params }: Props) {
               {pastors.map((p) => {
                 const img = photoUrl(p.photo_path);
                 const pw = waLink(p.whatsapp);
+                const ok = p.available === true && (!p.available_until || new Date(p.available_until).getTime() > Date.now());
                 return (
                   <article key={p.slot} className="card text-center">
                     {img ? (
@@ -157,10 +159,18 @@ export default async function Page({ params }: Props) {
                     )}
                     <h3 className="mt-4 text-xl text-gold-light">{p.full_name}</h3>
                     <p className="text-sm text-ivory/70">{p.function_title || SLOT_LABEL[p.slot] || "Pasteur"}</p>
-                    <div className="mt-4 flex flex-wrap justify-center gap-2">
-                      {p.phone && <a href={`tel:${p.phone.replace(/\s/g, "")}`} className="btn-outline px-4 py-2 text-xs">Appeler</a>}
-                      {pw && <a href={pw} target="_blank" rel="noopener noreferrer" className="btn-gold px-4 py-2 text-xs">WhatsApp</a>}
-                    </div>
+                    <p className={"mt-3 inline-block rounded-full px-3 py-1 text-xs font-semibold " + (ok ? "bg-[#F6EFD3] text-gold-dark" : "bg-ink-soft text-ivory/60")}>
+                      {ok ? "● Disponible" : "Non disponible actuellement"}
+                    </p>
+                    {p.availability_note && <p className="mt-2 text-sm text-ivory/70">{p.availability_note}</p>}
+                    {ok ? (
+                      <div className="mt-4 flex flex-wrap justify-center gap-2">
+                        {p.phone && <a href={`tel:${p.phone.replace(/\s/g, "")}`} className="btn-outline px-4 py-2 text-xs">Appeler</a>}
+                        {pw && <a href={pw} target="_blank" rel="noopener noreferrer" className="btn-gold px-4 py-2 text-xs">WhatsApp</a>}
+                      </div>
+                    ) : (p.phone || pw) ? (
+                      <p className="mt-4 text-xs italic text-ivory/60">Vous pourrez le contacter lorsqu'il sera disponible.</p>
+                    ) : null}
                   </article>
                 );
               })}
