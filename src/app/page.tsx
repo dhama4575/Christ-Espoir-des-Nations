@@ -53,7 +53,7 @@ export default function Home() {
       <Section eyebrow="Implantations" title="Nos églises">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {CHURCHES.map((c) => (
-            <Link key={c.slug} href="/eglises" className="card border-t-4 border-t-gold transition hover:-translate-y-1">
+            <Link key={c.slug} href={`/eglises/${c.slug}`} className="card border-t-4 border-t-gold transition hover:-translate-y-1">
               <p className="eyebrow">{c.status}</p>
               <p className="mt-2 font-display text-xl text-gold-light">{c.name}</p>
             </Link>
