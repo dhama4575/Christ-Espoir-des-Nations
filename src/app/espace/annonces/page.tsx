@@ -4,7 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { supabaseBrowser } from "@/lib/supabase";
 
-type Item = { id: string; title: string; published_at: string | null; visibility: string };
+type Item = { id: string; title: string; published_at: string | null; visibility: string; category: string };
+
+const CATS: Record<string, string> = {
+  annonce: "Actualité ou annonce",
+  communique: "Communiqué de l'Évêque",
+  convocation: "Convocation",
+  programme: "Programme officiel",
+};
 
 export default function Page() {
   const [ready, setReady] = useState(false);
@@ -14,13 +21,14 @@ export default function Page() {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [visibility, setVisibility] = useState("public");
+  const [category, setCategory] = useState("annonce");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const loadItems = useCallback(async () => {
     const { data } = await supabaseBrowser()
       .from("announcements")
-      .select("id,title,published_at,visibility")
+      .select("id,title,published_at,visibility,category")
       .is("church_id", null)
       .order("published_at", { ascending: false });
     setItems((data ?? []) as Item[]);
@@ -54,6 +62,7 @@ export default function Page() {
       title: title.trim(),
       body: body.trim() || null,
       visibility,
+      category,
       author_id: userId,
       published_at: new Date().toISOString(),
     });
@@ -107,6 +116,12 @@ export default function Page() {
               <textarea rows={6} value={body} onChange={(e) => setBody(e.target.value)} className={field} />
             </label>
             <label className="block">
+              <span className="text-sm text-ivory/80">Type de publication</span>
+              <select value={category} onChange={(e) => setCategory(e.target.value)} className={field}>
+                {Object.entries(CATS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select>
+            </label>
+            <label className="block">
               <span className="text-sm text-ivory/80">Qui peut la lire ?</span>
               <select value={visibility} onChange={(e) => setVisibility(e.target.value)} className={field}>
                 <option value="public">Tout le monde</option>
@@ -128,7 +143,7 @@ export default function Page() {
                   <div>
                     <p className="text-lg">{a.title}</p>
                     <p className="text-xs text-ivory/60">
-                      {a.visibility === "public" ? "Tout le monde" : "Membres connectés"}
+                      {CATS[a.category] ?? a.category} · {a.visibility === "public" ? "Tout le monde" : "Membres connectés"}
                     </p>
                   </div>
                   <button onClick={() => remove(a.id)} className="btn-outline shrink-0 px-4 py-2 text-xs">Supprimer</button>
