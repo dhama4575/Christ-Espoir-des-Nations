@@ -91,7 +91,10 @@ export default function Page() {
               <p className="eyebrow">Outils</p>
               <div className="mt-4 flex flex-col gap-3">
                 {state.roles.some((r) => ["super_admin", "international", "secretary"].includes(r)) && (
-                  <Link href="/espace/annonces" className="btn-gold">Gérer les annonces nationales</Link>
+                  <>
+                    <Link href="/espace/annonces" className="btn-gold">Gérer les annonces nationales</Link>
+                    <Link href="/espace/secretariat" className="btn-gold">Gérer le secrétariat</Link>
+                  </>
                 )}
                 {state.roles.some((r) => ["super_admin", "international", "church_admin", "pastor"].includes(r)) && (
                   <>
