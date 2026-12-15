@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NAV } from "@/lib/site";
+import { NAV } from "@/lib/nav";
 
 export default function Header() {
   const [open, setOpen] = useState(false);
