@@ -5,6 +5,7 @@ export const NAV = [
   { href: "/eglises", label: "Églises" },
   { href: "/organisation", label: "Organisation" },
   { href: "/secretariat", label: "Secrétariat" },
+  { href: "/direct", label: "En direct" },
   { href: "/actualites", label: "Actualités" },
   { href: "/enseignements", label: "Enseignements" },
   { href: "/galerie", label: "Galerie" },
