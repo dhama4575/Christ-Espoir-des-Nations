@@ -45,7 +45,7 @@ export default function Header() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-5 xl:flex">
+        <nav className="hidden items-center gap-5 2xl:flex">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href}
               className={"text-[13px] font-medium uppercase tracking-wide hover:text-bordeaux " + (active(n.href) ? "text-bordeaux" : "text-ivory")}>
@@ -54,7 +54,7 @@ export default function Header() {
           ))}
         </nav>
 
-        <div ref={box} className="relative xl:hidden">
+        <div ref={box} className="relative 2xl:hidden">
           <button type="button" aria-expanded={open} aria-label="Ouvrir le menu" onClick={() => setOpen((v) => !v)}
             className="rounded-full border border-bordeaux/50 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-bordeaux">
             {open ? "Fermer" : "Menu"}
