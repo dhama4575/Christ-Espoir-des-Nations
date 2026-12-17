@@ -4,9 +4,22 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
+const TITLE = "Christ Espoir des Nations (CEN)";
+const DESCRIPTION =
+  "Plateforme numérique des Ministères Christ Espoir des Nations : églises, cultes en direct, prédications et communications officielles.";
+
 export const metadata: Metadata = {
-  title: "Christ Espoir des Nations (CEN)",
-  description: "Plateforme numérique des Ministères Christ Espoir des Nations.",
+  metadataBase: new URL("https://christ-espoir-des-nations.vercel.app"),
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    siteName: "Christ Espoir des Nations",
+    locale: "fr_FR",
+    type: "website",
+    images: [{ url: "/themes/sacerdoce-royaute-2027-2029.jpeg", width: 1080, height: 710, alt: "Sacerdoce et Royauté 2027-2029" }],
+  },
 };
 export const viewport: Viewport = { themeColor: "#FFFFFF" };
 
