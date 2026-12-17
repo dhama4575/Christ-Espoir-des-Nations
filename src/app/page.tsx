@@ -2,6 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import Section from "@/components/Section";
 import { MINISTRY, CHURCHES } from "@/lib/site";
+import { supabaseServer } from "@/lib/supabase-server";
+
+export const revalidate = 30;
+
+type Live = { id: string; title: string; kind: string; starts_at: string; is_live: boolean };
 
 // Rubriques sans données réelles : état vide explicite, jamais de faux contenu.
 const EMPTY = [
@@ -11,7 +16,25 @@ const EMPTY = [
   ["CEN MUSIC", "Espace musical en préparation."],
 ];
 
-export default function Home() {
+async function loadLive(): Promise<Live[]> {
+  try {
+    const { data } = await supabaseServer()
+      .from("online_meetings")
+      .select("id,title,kind,starts_at,is_live")
+      .eq("visibility", "public")
+      .order("starts_at", { ascending: false })
+      .limit(20);
+    const limit = Date.now() - 3 * 3600 * 1000;
+    const list = ((data ?? []) as Live[]).filter((m) => m.is_live || new Date(m.starts_at).getTime() >= limit);
+    list.sort((a, b) => Number(b.is_live) - Number(a.is_live) || new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime());
+    return list.slice(0, 3);
+  } catch {
+    return [];
+  }
+}
+
+export default async function Home() {
+  const live = await loadLive();
   return (
     <main>
       <section className="relative isolate overflow-hidden bg-bordeaux-dark">
@@ -23,7 +46,7 @@ export default function Home() {
           <div className="mx-auto mt-6 h-px w-24 bg-[#D4AF37]" />
           <p className="mx-auto mt-6 max-w-xl text-xl italic text-white/90">« {MINISTRY.vision} »</p>
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <Link href="#cultes" className="inline-flex items-center justify-center rounded-full bg-gradient-to-b from-[#F0D77A] to-[#D4AF37] px-7 py-3 text-sm font-semibold uppercase tracking-widest text-bordeaux-dark shadow-glow transition hover:brightness-105">Rejoindre un culte en ligne</Link>
+            <Link href="/direct" className="inline-flex items-center justify-center rounded-full bg-gradient-to-b from-[#F0D77A] to-[#D4AF37] px-7 py-3 text-sm font-semibold uppercase tracking-widest text-bordeaux-dark shadow-glow transition hover:brightness-105">Rejoindre un culte en ligne</Link>
             <Link href="/eglises" className="inline-flex items-center justify-center rounded-full border border-white/70 px-7 py-3 text-sm font-semibold uppercase tracking-widest text-white transition hover:bg-white/10">Trouver une église</Link>
           </div>
         </div>
@@ -46,7 +69,21 @@ export default function Home() {
 
       <div className="bg-ink-soft">
         <Section id="cultes" eyebrow="En direct" title="Cultes en ligne">
-          <p className="placeholder-note bg-white">Aucun culte en direct actuellement. La diffusion YouTube Live et les salles Jitsi arrivent bientôt.</p>
+          {live.length === 0 ? (
+            <p className="placeholder-note bg-white">Aucun culte en direct ni programmé pour le moment.</p>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-3">
+              {live.map((m) => (
+                <Link key={m.id} href={`/direct/${m.id}`} className="card block transition hover:-translate-y-1">
+                  {m.is_live && <p className="mb-2 inline-flex items-center gap-2 rounded-full bg-bordeaux px-3 py-1 text-xs font-semibold uppercase tracking-widest text-white"><span className="h-2 w-2 animate-pulse rounded-full bg-[#F0D77A]" /> En direct</p>}
+                  <p className="eyebrow">{m.kind === "jitsi" ? "Réunion en ligne" : "Culte sur YouTube"}</p>
+                  <p className="mt-2 font-display text-xl text-gold-light">{m.title}</p>
+                  <p className="mt-1 text-sm text-ivory/70">{new Date(m.starts_at).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</p>
+                </Link>
+              ))}
+            </div>
+          )}
+          <div className="mt-6"><Link href="/direct" className="btn-outline">Tous les cultes en ligne</Link></div>
         </Section>
       </div>
 
