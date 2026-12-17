@@ -7,6 +7,7 @@ export const NAV = [
   { href: "/secretariat", label: "Secrétariat" },
   { href: "/direct", label: "En direct" },
   { href: "/actualites", label: "Actualités" },
+  { href: "/predications", label: "Prédications" },
   { href: "/enseignements", label: "Enseignements" },
   { href: "/galerie", label: "Galerie" },
   { href: "/declaration-de-foi", label: "Déclaration de foi" },
