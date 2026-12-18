@@ -103,6 +103,7 @@ export default function Page() {
                     <Link href="/espace/disponibilite" className="btn-gold">Disponibilité des pasteurs</Link>
                     <Link href="/espace/cultes" className="btn-gold">Programmer un culte en ligne</Link>
                     <Link href="/espace/predications" className="btn-gold">Publier une prédication</Link>
+                    <Link href="/espace/musique" className="btn-gold">Gérer CEN MUSIC</Link>
                   </>
                 )}
                 {state.roles.includes("super_admin") && (
