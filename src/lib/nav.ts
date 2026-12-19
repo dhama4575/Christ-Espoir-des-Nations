@@ -1,16 +1,23 @@
 // Menu principal du site.
 export const NAV = [
   { href: "/", label: "Accueil" },
-  { href: "/themes", label: "Thèmes" },
-  { href: "/eglises", label: "Églises" },
-  { href: "/organisation", label: "Organisation" },
-  { href: "/secretariat", label: "Secrétariat" },
-  { href: "/direct", label: "En direct" },
+  { href: "/ministere", label: "Le ministère" },
+  { href: "/eveche", label: "L'Évêché" },
+  { href: "/eglises", label: "Nos églises" },
+  { href: "/equipe-pastorale", label: "Équipe pastorale" },
   { href: "/actualites", label: "Actualités" },
   { href: "/predications", label: "Prédications" },
-  { href: "/music", label: "CEN MUSIC" },
   { href: "/enseignements", label: "Enseignements" },
+  { href: "/music", label: "CEN MUSIC" },
+  { href: "/direct", label: "En direct" },
+  { href: "/evenements", label: "Événements" },
   { href: "/galerie", label: "Galerie" },
+  { href: "/secretariat", label: "Secrétariat" },
+  { href: "/contact", label: "Contact" },
+  { href: "/themes", label: "Thèmes prophétiques" },
+  { href: "/organisation", label: "Organisation" },
   { href: "/declaration-de-foi", label: "Déclaration de foi" },
-  { href: "/connexion", label: "Connexion" },
 ];
+
+// Rubriques affichées directement dans la barre du haut (ordinateur).
+export const MAIN_HREFS = ["/", "/ministere", "/eglises", "/direct", "/predications", "/music", "/evenements", "/contact"];
