@@ -109,7 +109,10 @@ export default function Page() {
                   </>
                 )}
                 {state.roles.some((r) => ["super_admin", "international"].includes(r)) && (
-                  <Link href="/espace/historique" className="btn-gold">Historique des modifications</Link>
+                  <>
+                    <Link href="/espace/site" className="btn-gold">Contenus du site</Link>
+                    <Link href="/espace/historique" className="btn-gold">Historique des modifications</Link>
+                  </>
                 )}
                 {state.roles.includes("super_admin") && (
                   <Link href="/espace/comptes" className="btn-gold">Gérer les comptes</Link>
