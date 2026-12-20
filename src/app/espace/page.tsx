@@ -90,6 +90,8 @@ export default function Page() {
             <div className="card">
               <p className="eyebrow">Outils</p>
               <div className="mt-4 flex flex-col gap-3">
+                <Link href="/espace/tableau-de-bord" className="btn-gold">Tableau de bord</Link>
+                <Link href="/espace/messages" className="btn-gold">Messages reçus</Link>
                 {state.roles.some((r) => ["super_admin", "international", "secretary"].includes(r)) && (
                   <>
                     <Link href="/espace/annonces" className="btn-gold">Gérer les annonces nationales</Link>
@@ -105,6 +107,9 @@ export default function Page() {
                     <Link href="/espace/predications" className="btn-gold">Publier une prédication</Link>
                     <Link href="/espace/musique" className="btn-gold">Gérer CEN MUSIC</Link>
                   </>
+                )}
+                {state.roles.some((r) => ["super_admin", "international"].includes(r)) && (
+                  <Link href="/espace/historique" className="btn-gold">Historique des modifications</Link>
                 )}
                 {state.roles.includes("super_admin") && (
                   <Link href="/espace/comptes" className="btn-gold">Gérer les comptes</Link>
