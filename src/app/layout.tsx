@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import PwaRegister from "@/components/PwaRegister";
 
 const TITLE = "Christ Espoir des Nations (CEN)";
 const DESCRIPTION =
@@ -12,6 +13,9 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://christ-espoir-des-nations.vercel.app"),
   title: TITLE,
   description: DESCRIPTION,
+  applicationName: "CEN",
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/icon-192.png" },
+  appleWebApp: { capable: true, title: "CEN", statusBarStyle: "default" },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
@@ -21,7 +25,7 @@ export const metadata: Metadata = {
     images: [{ url: "/themes/sacerdoce-royaute-2027-2029.jpeg", width: 1080, height: 710, alt: "Sacerdoce et Royauté 2027-2029" }],
   },
 };
-export const viewport: Viewport = { themeColor: "#FFFFFF" };
+export const viewport: Viewport = { themeColor: "#5B21B6" };
 
 // Polices du téléphone : aucun téléchargement, affichage immédiat.
 const fonts = {
@@ -36,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         {children}
         <Footer />
+        <PwaRegister />
       </body>
     </html>
   );
