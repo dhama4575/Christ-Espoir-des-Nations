@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase";
 
@@ -39,7 +40,7 @@ export default function Page() {
           <input
             type="email" required autoComplete="email" value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-gold/30 bg-ink px-4 py-3 text-ivory outline-none focus:border-gold"
+            className="mt-1 w-full rounded-lg border border-gold/30 bg-white px-4 py-3 text-ivory outline-none focus:border-gold"
           />
         </label>
         <label className="block">
@@ -47,15 +48,15 @@ export default function Page() {
           <input
             type="password" required autoComplete="current-password" value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-gold/30 bg-ink px-4 py-3 text-ivory outline-none focus:border-gold"
+            className="mt-1 w-full rounded-lg border border-gold/30 bg-white px-4 py-3 text-ivory outline-none focus:border-gold"
           />
         </label>
-        {error && <p className="rounded-lg bg-crimson/30 px-4 py-3 text-sm">{error}</p>}
+        {error && <p className="rounded-lg bg-crimson/20 px-4 py-3 text-sm">{error}</p>}
         <button type="submit" disabled={loading} className="btn-gold w-full disabled:opacity-60">
           {loading ? "Connexion..." : "Se connecter"}
         </button>
-        <p className="text-center text-xs text-ivory/60">
-          Les comptes sont créés par la direction du ministère.
+        <p className="text-center text-sm">
+          Pas encore de compte ? <Link href="/inscription" className="font-semibold text-bordeaux">Créer mon compte</Link>
         </p>
       </form>
     </main>
