@@ -17,7 +17,7 @@ const ROLE_LABELS: Record<string, string> = {
 type State =
   | { status: "loading" }
   | { status: "out" }
-  | { status: "in"; email: string; name: string; roles: string[] }
+  | { status: "in"; email: string; name: string; roles: string[]; church: { slug: string; name: string } | null }
   | { status: "error" };
 
 export default function Page() {
@@ -31,14 +31,21 @@ export default function Page() {
         if (!data.user) return setState({ status: "out" });
         const [roles, profile] = await Promise.all([
           sb.from("user_roles").select("role"),
-          sb.from("profiles").select("first_name,last_name").eq("id", data.user.id).maybeSingle(),
+          sb.from("profiles").select("first_name,last_name,church_id").eq("id", data.user.id).maybeSingle(),
         ]);
         const name = [profile.data?.first_name, profile.data?.last_name].filter(Boolean).join(" ");
+        let church: { slug: string; name: string } | null = null;
+        const cid = (profile.data as { church_id?: string | null } | null)?.church_id;
+        if (cid) {
+          const { data: c } = await sb.from("churches").select("slug,name").eq("id", cid).maybeSingle();
+          church = (c as { slug: string; name: string } | null) ?? null;
+        }
         setState({
           status: "in",
           email: data.user.email ?? "",
           name,
           roles: (roles.data ?? []).map((r: { role: string }) => r.role),
+          church,
         });
       } catch {
         setState({ status: "error" });
@@ -86,12 +93,24 @@ export default function Page() {
               )}
             </div>
           </div>
+          <div className="card">
+            <p className="eyebrow">Pour moi</p>
+            <div className="mt-4 flex flex-col gap-3">
+              <Link href="/espace/profil" className="btn-gold">Mon profil et l'annuaire</Link>
+              {state.church && <Link href={`/eglises/${state.church.slug}`} className="btn-outline">Ma page d'église : {state.church.name}</Link>}
+              <Link href="/direct" className="btn-outline">Cultes en direct</Link>
+              <Link href="/music" className="btn-outline">CEN MUSIC</Link>
+            </div>
+          </div>
           {(state.roles.some((r) => ["super_admin", "international", "secretary", "church_admin", "pastor"].includes(r))) && (
             <div className="card">
               <p className="eyebrow">Outils</p>
               <div className="mt-4 flex flex-col gap-3">
                 <Link href="/espace/tableau-de-bord" className="btn-gold">Tableau de bord</Link>
                 <Link href="/espace/messages" className="btn-gold">Messages reçus</Link>
+                {state.roles.some((r) => ["super_admin", "international", "church_admin", "pastor"].includes(r)) && (
+                  <Link href="/espace/annuaire" className="btn-gold">Annuaire des fidèles</Link>
+                )}
                 {state.roles.some((r) => ["super_admin", "international", "secretary"].includes(r)) && (
                   <>
                     <Link href="/espace/annonces" className="btn-gold">Gérer les annonces nationales</Link>
