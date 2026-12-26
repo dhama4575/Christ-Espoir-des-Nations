@@ -4,6 +4,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import PwaRegister from "@/components/PwaRegister";
+import LiveBanner from "@/components/LiveBanner";
 
 const TITLE = "Christ Espoir des Nations (CEN)";
 const DESCRIPTION =
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr" style={fonts}>
       <body>
         <Header />
+        <LiveBanner />
         {children}
         <Footer />
         <PwaRegister />
