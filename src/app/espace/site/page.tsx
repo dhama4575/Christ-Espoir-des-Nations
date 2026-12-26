@@ -7,8 +7,9 @@ import ThemesAdmin from "@/components/admin/ThemesAdmin";
 import LeadersAdmin from "@/components/admin/LeadersAdmin";
 import GalleryAdmin from "@/components/admin/GalleryAdmin";
 import TeachingsAdmin from "@/components/admin/TeachingsAdmin";
+import GivingAdmin from "@/components/admin/GivingAdmin";
 
-type Tab = "themes" | "leaders" | "gallery" | "teachings";
+type Tab = "themes" | "leaders" | "gallery" | "teachings" | "giving";
 
 export default function Page() {
   const [ready, setReady] = useState(false);
@@ -36,6 +37,7 @@ export default function Page() {
     { key: "leaders", label: "Organigramme" },
     { key: "gallery", label: "Galerie" },
     { key: "teachings", label: "Enseignements" },
+    { key: "giving", label: "Dons" },
   ];
 
   return (
@@ -59,6 +61,7 @@ export default function Page() {
           {tab === "leaders" && <LeadersAdmin />}
           {tab === "gallery" && <GalleryAdmin userId={userId} />}
           {tab === "teachings" && <TeachingsAdmin userId={userId} />}
+          {tab === "giving" && <GivingAdmin />}
           <Link href="/espace" className="btn-outline">Retour à mon espace</Link>
         </div>
       )}
