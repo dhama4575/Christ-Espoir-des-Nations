@@ -13,6 +13,7 @@ export const NAV = [
   { href: "/evenements", label: "Événements" },
   { href: "/galerie", label: "Galerie" },
   { href: "/secretariat", label: "Secrétariat" },
+  { href: "/dons", label: "Dons et offrandes" },
   { href: "/contact", label: "Contact" },
   { href: "/themes", label: "Thèmes prophétiques" },
   { href: "/organisation", label: "Organisation" },
