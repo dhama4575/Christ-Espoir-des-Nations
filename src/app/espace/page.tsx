@@ -134,14 +134,14 @@ export default function Page() {
                   </>
                 )}
                 {state.roles.includes("super_admin") && (
-                  <Link href="/espace/comptes" className="btn-gold">Gérer les comptes</Link>
+                  <>
+                    <Link href="/espace/comptes" className="btn-gold">Gérer les comptes</Link>
+                    <Link href="/espace/sauvegarde" className="btn-gold">Sauvegarde du site</Link>
+                  </>
                 )}
               </div>
             </div>
           )}
-          <p className="placeholder-note">
-            D'autres outils de gestion (églises, cultes en ligne) arrivent dans les prochaines étapes.
-          </p>
           <button onClick={logout} className="btn-outline">Se déconnecter</button>
         </div>
       )}
