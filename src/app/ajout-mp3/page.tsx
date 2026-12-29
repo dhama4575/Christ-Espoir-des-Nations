@@ -67,11 +67,11 @@ export default function AjoutMp3() {
 
   return (
     <main style={{ maxWidth: 480, margin: "0 auto", padding: 16, display: "grid", gap: 16 }}>
-      <h1>Ajouter une chanson</h1>
+      <h1>Ajouter une chanson (version 2)</h1>
       <input placeholder="Titre" value={title}
         onChange={(e) => setTitle(e.target.value)}
         style={{ border: "1px solid #999", padding: 12, borderRadius: 8 }} />
-      <input type="file" accept="audio/*,.mp3,.wav"
+      <input type="file"
         onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
       <label>
         <input type="checkbox" checked={rights}
