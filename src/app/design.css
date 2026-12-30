@@ -28,32 +28,28 @@ body > footer { background: linear-gradient(160deg, #3b0f8c, #17062f); border-to
 }
 
 /* Tableau de bord administrateur */
-main :has(> a:is(.btn-gold, .btn-outline):nth-of-type(6)) {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px !important;
-}
-@media (min-width: 768px) {
-  main :has(> a:is(.btn-gold, .btn-outline):nth-of-type(6)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
+main :has(> a:is(.btn-gold, .btn-outline):nth-of-type(6)) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px !important; }
+@media (min-width: 768px) { main :has(> a:is(.btn-gold, .btn-outline):nth-of-type(6)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 main :has(> a:is(.btn-gold, .btn-outline):nth-of-type(6)) > :not(a):not(button):not(form) { grid-column: 1 / -1; }
 main :has(> a:is(.btn-gold, .btn-outline):nth-of-type(6)) > a:is(.btn-gold, .btn-outline) {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  min-height: 76px;
-  width: 100%;
-  margin: 0 !important;
-  padding: 12px 10px !important;
-  border-radius: 16px;
-  border: 1px solid rgba(201, 162, 39, 0.4);
-  border-top: 3px solid #c9a227;
-  background: #fff;
-  color: #3b0f8c;
-  font-size: 13px !important;
-  line-height: 1.35;
-  letter-spacing: 0;
-  text-transform: none !important;
-  box-shadow: 0 8px 20px -12px rgba(46, 16, 101, 0.35);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  text-align: center; min-height: 112px; width: 100%; margin: 0 !important; padding: 14px 8px !important;
+  border: 0; border-radius: 20px; background: linear-gradient(145deg, #2563eb, #1e3a8a); color: #fff;
+  font-size: 12.5px !important; line-height: 1.3; letter-spacing: 0; text-transform: none !important;
+  box-shadow: 0 10px 22px -12px rgba(30, 58, 138, 0.7);
 }
+main :has(> a:is(.btn-gold, .btn-outline):nth-of-type(6)) > a:is(.btn-gold, .btn-outline)::before {
+  content: "⚙️"; display: flex; align-items: center; justify-content: center;
+  width: 46px; height: 46px; border-radius: 14px; background: rgba(255, 255, 255, 0.18); font-size: 24px;
+}
+main :has(> a:nth-of-type(6)) > a[href*="message"]::before { content: "✉️" !important; }
+main :has(> a:nth-of-type(6)) > a:is([href*="annuaire"], [href*="fidele"], [href*="membre"])::before { content: "👥" !important; }
+main :has(> a:nth-of-type(6)) > a[href*="annonce"]::before { content: "📢" !important; }
+main :has(> a:nth-of-type(6)) > a[href*="secretariat"]::before { content: "🗂️" !important; }
+main :has(> a:nth-of-type(6)) > a[href*="eglise"]::before { content: "⛪" !important; }
+main :has(> a:nth-of-type(6)) > a:is([href*="contenu"], [href*="publi"])::before { content: "📝" !important; }
+main :has(> a:nth-of-type(6)) > a:is([href*="dispo"], [href*="pasteur"])::before { content: "🕒" !important; }
+main :has(> a:nth-of-type(6)) > a:is([href*="culte"], [href*="direct"], [href*="reunion"])::before { content: "🎥" !important; }
+main :has(> a:nth-of-type(6)) > a:is([href*="predication"], [href*="enseignement"])::before { content: "📖" !important; }
+main :has(> a:nth-of-type(6)) > a[href*="musi"]::before { content: "🎵" !important; }
+main :has(> a:nth-of-type(6)) > a:is([href*="histor"], [href*="journal"])::before { content: "📜" !important; }
