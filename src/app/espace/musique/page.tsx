@@ -18,6 +18,11 @@ const CATS: Record<string, string> = {
   chorale: "Chorales", production: "Productions du ministère",
 };
 
+const TYPES: Record<string, string> = {
+  mp3: "audio/mpeg", wav: "audio/wav", m4a: "audio/mp4", mp4: "audio/mp4",
+  aac: "audio/aac", ogg: "audio/ogg", flac: "audio/flac",
+};
+
 async function shrink(file: File, max: number): Promise<Blob> {
   const bmp = await createImageBitmap(file);
   const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
@@ -104,7 +109,7 @@ export default function Page() {
     e.preventDefault();
     if (!userId || !audio) return;
     setBusy(true);
-    setMsg(null);
+    setMsg("Envoi en cours. Gardez la page ouverte.");
     const sb = supabaseBrowser();
     try {
       if (audio.size > 40 * 1024 * 1024) throw new Error("Le fichier audio dépasse 40 Mo.");
@@ -112,10 +117,31 @@ export default function Page() {
       const church = churches.find((c) => c.id === churchId);
       if (!national && !church) throw new Error("Choisissez votre église.");
       const folder = church ? church.slug : "music";
-      const ext = (audio.name.split(".").pop() ?? "mp3").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp3";
-      const audioPath = `${folder}/musique/${rid()}.${ext}`;
-      const up = await sb.storage.from("media").upload(audioPath, audio, { contentType: audio.type || "audio/mpeg" });
-      if (up.error) throw up.error;
+      const ext = (audio.name.trim().split(".").pop() ?? "").toLowerCase();
+      const type = TYPES[ext];
+      if (!type) throw new Error("Choisissez un fichier audio (MP3 ou WAV).");
+
+      let content: ArrayBuffer;
+      try {
+        content = await audio.arrayBuffer();
+      } catch {
+        throw new Error("Le téléphone ne peut pas lire ce fichier. Téléchargez-le d'abord.");
+      }
+      if (content.byteLength === 0) throw new Error("Ce fichier est vide. Téléchargez-le d'abord.");
+
+      let audioPath = "";
+      let problem = "";
+      for (let i = 1; i <= 3; i++) {
+        const target = `${folder}/musique/${rid()}.${ext}`;
+        const up = await sb.storage.from("media").upload(target, content, { contentType: type });
+        if (!up.error) {
+          audioPath = target;
+          break;
+        }
+        problem = up.error.message;
+      }
+      if (!audioPath) throw new Error(problem + ". Essayez en Wi-Fi.");
+
       let coverPath: string | null = null;
       if (cover) {
         coverPath = `${folder}/musique/${rid()}.jpg`;
@@ -249,7 +275,7 @@ export default function Page() {
           {tab === "tracks" && (
             <>
               <form onSubmit={addTrack} className="card space-y-5">
-                <h2 className="text-2xl text-gold-light">Ajouter un morceau</h2>
+                <h2 className="text-2xl text-gold-light">Ajouter un morceau (corrigé)</h2>
                 <label className="block"><span className="text-sm text-ivory/80">Titre</span>
                   <input required value={title} onChange={(e) => setTitle(e.target.value)} className={field} /></label>
                 <label className="block"><span className="text-sm text-ivory/80">Artiste ou chorale</span>
@@ -269,7 +295,7 @@ export default function Page() {
                     {churches.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select></label>
                 <label className="block"><span className="text-sm text-ivory/80">Fichier audio (40 Mo maximum)</span>
-                  <input type="file" required accept="audio/*" onChange={(e) => setAudio(e.target.files?.[0] ?? null)} className="mt-2 block w-full text-sm" /></label>
+                  <input type="file" required onChange={(e) => setAudio(e.target.files?.[0] ?? null)} className="mt-2 block w-full text-sm" /></label>
                 <label className="block"><span className="text-sm text-ivory/80">Pochette (image, facultatif)</span>
                   <input type="file" accept="image/*" onChange={(e) => setCover(e.target.files?.[0] ?? null)} className="mt-2 block w-full text-sm" /></label>
                 <div className="rounded-xl border border-gold/40 bg-ink-soft p-4 space-y-3">
@@ -287,6 +313,7 @@ export default function Page() {
                   <p className="text-xs text-ivory/60">Sans cette confirmation, le morceau reste en brouillon et n'est pas visible.</p>
                 </div>
                 <button type="submit" disabled={busy} className="btn-gold w-full disabled:opacity-60">{busy ? "Envoi en cours..." : "Enregistrer le morceau"}</button>
+                {msg && <p className="text-sm font-semibold">{msg}</p>}
               </form>
 
               <div className="space-y-3">
