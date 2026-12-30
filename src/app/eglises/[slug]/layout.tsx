@@ -169,4 +169,148 @@ export default function PageEglise({ children }: { children: React.ReactNode }) 
         await navigator.clipboard.writeText(link);
         alert("Lien copié.");
       }
-    } cat
+    } catch {
+      /* partage annulé */
+    }
+  }
+
+  const commenter = (id: string) => {
+    const body = (drafts[id] ?? "").trim();
+    if (!name.trim() || !body) return alert("Écris ton prénom et ton commentaire.");
+    action(async () => {
+      const { error } = await supabaseBrowser().from("church_post_comments").insert({ post_id: id, name: name.trim(), body });
+      if (error) throw error;
+      localStorage.setItem("cen-prenom", name.trim());
+      setDrafts((d) => ({ ...d, [id]: "" }));
+    });
+  };
+
+  const choisir = (label: string, column: "cover_path" | "avatar_path") => (
+    <label className="rounded-full px-3 py-2 text-xs font-semibold shadow" style={{ background: "#fff", color: "#3b0f8c" }}>
+      📷 {label}
+      <input type="file" accept="image/*" hidden disabled={busy} onChange={(e) => photo(column, e.target.files?.[0])} />
+    </label>
+  );
+
+  return (
+    <div>
+      <style>{`.infos main > section:first-child{display:none}`}</style>
+      <div className="mx-auto max-w-2xl">
+        <div className="relative h-48 md:h-72" style={{ background: cover ? `url(${cover}) center/cover` : "linear-gradient(135deg,#6d28d9,#17062f)" }}>
+          {admin && <div className="absolute right-3 top-3">{choisir("Couverture", "cover_path")}</div>}
+        </div>
+
+        {(admin || stories.length > 0) && (
+          <div className="flex gap-3 overflow-x-auto px-4 py-3" style={{ background: "#fff", borderBottom: "1px solid #eee" }}>
+            {admin && (
+              <label className="flex h-28 w-20 shrink-0 flex-col items-center justify-center rounded-2xl text-center text-xs font-semibold" style={violet}>
+                <span className="text-3xl">+</span>{busy ? "Envoi..." : "Statut"}
+                <input type="file" accept="image/*,video/*" hidden disabled={busy} onChange={(e) => statut(e.target.files?.[0])} />
+              </label>
+            )}
+            {stories.map((s) => (
+              <button key={s.id} type="button" onClick={() => setView({ img: s.images[0], video: s.video_path ?? undefined, text: s.body ?? "" })}
+                className="h-28 w-20 shrink-0 overflow-hidden rounded-2xl p-2 text-xs text-white"
+                style={{ border: "3px solid #2563eb", background: s.images[0] ? `url(${url(s.images[0])}) center/cover` : "#1e3a8a" }}>
+                {s.images[0] ? "" : s.video_path ? "▶" : s.body}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="px-4 pt-4">
+          <div className="flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={avatar || LOGO} alt={c.name} className="h-24 w-24 shrink-0 object-cover" style={{ borderRadius: "50%", border: "4px solid #fff", boxShadow: "0 4px 14px rgba(0,0,0,.2)" }} />
+            <div>
+              <h1 className="text-xl text-gold-light">{c.name}</h1>
+              <p className="text-sm text-ivory/60">{feed.length} publication{feed.length > 1 ? "s" : ""}</p>
+            </div>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {admin && choisir("Photo de profil", "avatar_path")}
+            {wa && <a href={`https://wa.me/${wa}`} className="rounded-full px-5 py-2 text-sm font-semibold" style={violet}>WhatsApp</a>}
+          </div>
+          <div className="mt-4 flex gap-5 overflow-x-auto border-b border-gold/30">
+            {["Publications", "Photos", "Vidéos", "Programmes", "À propos"].map((v) => (
+              <button key={v} type="button" onClick={() => setTab(v)} className="shrink-0 pb-3 text-sm font-semibold" style={{ borderBottom: tab === v ? "3px solid #2563eb" : "3px solid transparent" }}>{v}</button>
+            ))}
+          </div>
+        </div>
+
+        {tab !== "À propos" && (
+          <div className="space-y-5 px-4 py-5">
+            {admin && (
+              <div className="card space-y-3 p-4">
+                <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="Quoi de neuf à l'église ?" rows={3} className="w-full rounded-xl p-3" style={champ} />
+                <select value={type} onChange={(e) => setType(e.target.value)} className="w-full rounded-xl p-3" style={champ}>
+                  {TYPES.map((t) => <option key={t}>{t}</option>)}
+                </select>
+                <input type="file" accept="image/*,video/*" multiple onChange={(e) => setFiles([...(e.target.files ?? [])])} className="w-full text-sm" />
+                <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={story} onChange={(e) => setStory(e.target.checked)} /> Publier en statut (24 h)</label>
+                <button type="button" onClick={publier} disabled={busy} className="w-full rounded-full py-3 font-semibold" style={violet}>{busy ? "Patientez..." : "Publier"}</button>
+              </div>
+            )}
+
+            {shown.length === 0 && <p className="placeholder-note">Aucune publication pour le moment.</p>}
+            {shown.map((p) => (
+              <article key={p.id} id={`p-${p.id}`} className="card space-y-3 p-4">
+                <div className="flex items-center gap-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={avatar || LOGO} alt="" className="h-11 w-11 object-cover" style={{ borderRadius: "50%" }} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold">{c.name}</p>
+                    <p className="text-xs text-ivory/60">{quand(p.created_at)}{p.category !== "Publication" ? " · " + p.category : ""}</p>
+                  </div>
+                  {admin && <button type="button" onClick={() => cacher("church_posts", p.id)} aria-label="Supprimer">🗑️</button>}
+                </div>
+                {p.body && <p className="whitespace-pre-line">{p.body}</p>}
+                {p.video_path && <video src={url(p.video_path) + "#t=0.1"} controls playsInline preload="metadata" className="w-full rounded-xl" style={{ background: "#000" }} />}
+                {p.images.length > 0 && (
+                  <div className={"grid gap-1 " + (p.images.length > 1 ? "grid-cols-2" : "")}>
+                    {p.images.map((i) => (
+                      <button key={i} type="button" onClick={() => setView({ img: i })}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={url(i)} alt="" loading="lazy" decoding="async" className={"w-full object-cover " + (p.images.length > 1 ? "aspect-square" : "")} />
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div className="flex border-y border-gold/20 text-sm font-semibold">
+                  <button type="button" onClick={() => aimer(p.id)} className="flex-1 py-2">{liked.includes(p.id) ? "💙" : "🤍"} J&apos;aime {p.like_count}</button>
+                  <button type="button" onClick={() => partager(p.id)} className="flex-1 py-2">↗ Partager</button>
+                  {(p.video_path || p.images[0]) && <a href={dl(p.video_path ?? p.images[0])} className="flex-1 py-2 text-center">⬇ Télécharger</a>}
+                </div>
+                {coms.filter((m) => m.post_id === p.id).map((m) => (
+                  <div key={m.id} className="rounded-2xl px-3 py-2 text-sm" style={{ background: "#f1eef8" }}>
+                    <span className="font-semibold">{m.name}</span>
+                    {admin && <button type="button" className="float-right text-xs underline" onClick={() => cacher("church_post_comments", m.id)}>Supprimer</button>}
+                    <p>{m.body}</p>
+                  </div>
+                ))}
+                <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Ton prénom" className="w-full rounded-full px-4 py-2" style={champ} />
+                <div className="flex gap-2">
+                  <input value={drafts[p.id] ?? ""} onChange={(e) => setDrafts((d) => ({ ...d, [p.id]: e.target.value }))} maxLength={500} placeholder="Écrire un commentaire" className="min-w-0 flex-1 rounded-full px-4 py-2" style={champ} />
+                  <button type="button" disabled={busy} onClick={() => commenter(p.id)} className="rounded-full px-4" style={violet} aria-label="Envoyer">➤</button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="infos" style={{ display: tab === "À propos" ? "block" : "none" }}>{children}</div>
+
+      {view && (
+        <div className="fixed inset-0 flex flex-col items-center justify-center gap-4 p-4 text-white" style={{ zIndex: 9999, background: "#000" }} onClick={() => setView(null)}>
+          <button type="button" className="self-start rounded-full px-4 py-2" style={{ background: "rgba(255,255,255,.18)" }}>‹ Retour</button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {view.img && <img src={url(view.img)} alt="" data-zoom className="min-h-0 max-w-full flex-1 object-contain" />}
+          {view.video && <video src={url(view.video)} controls autoPlay playsInline className="min-h-0 max-w-full flex-1" onClick={(e) => e.stopPropagation()} />}
+          {view.text && <p>{view.text}</p>}
+          {(view.img || view.video) && <a href={dl(view.video ?? view.img ?? "")} onClick={(e) => e.stopPropagation()} className="rounded-full px-5 py-2" style={violet}>⬇ Télécharger</a>}
+        </div>
+      )}
+    </div>
+  );
+}
