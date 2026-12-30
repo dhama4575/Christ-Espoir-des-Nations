@@ -1,15 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import type { CSSProperties } from "react";
-import { Playfair_Display } from "next/font/google";
-import "./globals.css";import "./design.css"; import "./design.css"; import "./design.css";
+import { Figtree } from "next/font/google";
+import "./globals.css";
+import "./design.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import PwaRegister from "@/components/PwaRegister";
 import LiveBanner from "@/components/LiveBanner";
 import Lecteur from "@/components/Lecteur";
 
-// Police des titres : élégante, chargée une seule fois depuis notre propre site.
-const playfair = Playfair_Display({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display", display: "swap" });
+// Police proche de celle de Spotify, chargée depuis notre propre site.
+const titres = Figtree({ subsets: ["latin"], variable: "--font-display", display: "swap" });
 
 const TITLE = "Christ Espoir des Nations (CEN)";
 const DESCRIPTION =
@@ -33,15 +34,21 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#5B21B6" };
 
-// Texte courant : police du téléphone, affichage immédiat.
 const fonts = {
-  "--font-body": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+  "--font-body": "var(--font-display), system-ui, sans-serif",
 } as CSSProperties;
+
+const styleTitres = `
+body { font-family: var(--font-body); }
+h1, h2 { font-family: var(--font-display) !important; font-weight: 800 !important; letter-spacing: -0.03em !important; }
+h3, .font-display { font-family: var(--font-display) !important; font-weight: 700 !important; letter-spacing: -0.015em; }
+`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={playfair.variable} style={fonts}>
+    <html lang="fr" className={titres.variable} style={fonts}>
       <body>
+        <style>{styleTitres}</style>
         <Header />
         <LiveBanner />
         {children}
