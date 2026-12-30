@@ -1,65 +1,52 @@
-import Image from "next/image";
 import { PHOTO_GROUPS } from "@/lib/content";
 import { supabaseServer } from "@/lib/supabase-server";
+import Galerie, { type Photo } from "./Galerie";
 
 export const revalidate = 60;
 export const metadata = { title: "Galerie · CEN" };
 
-type DbPhoto = { id: string; category: string; caption: string | null; storage_path: string };
+type Row = { id: string; category: string; caption: string | null; storage_path: string; hidden: boolean; source_file: string | null };
 
-async function loadDb(): Promise<DbPhoto[]> {
+async function loadDb(): Promise<Row[]> {
   try {
     const { data } = await supabaseServer().from("gallery_photos")
-      .select("id,category,caption,storage_path").order("created_at", { ascending: false }).limit(300);
-    return (data ?? []) as DbPhoto[];
+      .select("id,category,caption,storage_path,hidden,source_file").order("created_at", { ascending: false }).limit(300);
+    return (data ?? []) as Row[];
   } catch {
     return [];
   }
 }
 
 export default async function Page() {
-  const db = await loadDb();
+  const rows = await loadDb();
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-  const extra = new Map<string, DbPhoto[]>();
-  for (const p of db) extra.set(p.category, [...(extra.get(p.category) ?? []), p]);
-  const known = new Set(PHOTO_GROUPS.map((g) => g.title));
-  const newGroups = [...extra.keys()].filter((c) => !known.has(c));
+  const url = (path: string) => (path.startsWith("/") ? path : `${base}/storage/v1/object/public/media/${path}`);
+  const photos: Photo[] = [];
 
-  const dbGrid = (list: DbPhoto[]) =>
-    list.map((p) => (
-      <figure key={p.id} className="card overflow-hidden p-0">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${base}/storage/v1/object/public/media/${p.storage_path}`} alt={p.caption ?? p.category} loading="lazy" className="h-auto w-full" />
-        {p.caption && <figcaption className="p-4 text-sm text-ivory/80">{p.caption}</figcaption>}
-      </figure>
-    ));
+  for (const g of PHOTO_GROUPS) {
+    for (const p of g.photos) {
+      const o = rows.find((r) => r.source_file === p.file);
+      if (o?.hidden) continue;
+      const path = o?.storage_path ?? `/galerie/${p.file}`;
+      photos.push({
+        key: p.file, id: o?.id ?? null, file: p.file, path, src: url(path), alt: p.alt,
+        caption: o ? o.caption ?? "" : p.caption, category: g.title, w: p.w, h: p.h,
+      });
+    }
+  }
+  for (const r of rows) {
+    if (r.source_file || r.hidden) continue;
+    photos.push({
+      key: r.id, id: r.id, file: null, path: r.storage_path, src: url(r.storage_path),
+      alt: r.caption ?? r.category, caption: r.caption ?? "", category: r.category,
+    });
+  }
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-16">
       <p className="eyebrow">Médias</p>
       <h1 className="mt-2 mb-10 text-4xl text-gold-light">Galerie</h1>
-
-      {PHOTO_GROUPS.map((g) => (
-        <section key={g.title} className="mb-14">
-          <h2 className="mb-6 text-2xl text-gold-light">{g.title}</h2>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {g.photos.map((p) => (
-              <figure key={p.file} className="card overflow-hidden p-0">
-                <Image src={`/galerie/${p.file}`} alt={p.alt} width={p.w} height={p.h} sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="h-auto w-full" />
-                <figcaption className="p-4 text-sm text-ivory/80">{p.caption}</figcaption>
-              </figure>
-            ))}
-            {dbGrid(extra.get(g.title) ?? [])}
-          </div>
-        </section>
-      ))}
-
-      {newGroups.map((c) => (
-        <section key={c} className="mb-14">
-          <h2 className="mb-6 text-2xl text-gold-light">{c}</h2>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{dbGrid(extra.get(c) ?? [])}</div>
-        </section>
-      ))}
+      <Galerie photos={photos} />
     </main>
   );
 }
