@@ -18,12 +18,12 @@ export type Church = {
   leader: string | null; address: string | null; phone: string | null; hours: string | null;
 };
 export const CHURCHES: Church[] = [
-  { slug: "nzeng-ayong", name: "Nzeng-Ayong, Libreville", status: "Église mère" },
-  { slug: "lalala", name: "Lalala", status: "Église locale" },
-  { slug: "bikele", name: "Bikele", status: "Église locale" },
-  { slug: "ntoum", name: "Ntoum", status: "Annexe" },
-  { slug: "essassa", name: "Essassa", status: "Annexe" },
-  { slug: "paris", name: "Paris", status: "Annexe" },
+  { slug: "nzeng-ayong", name: "C.E.N - ÉGLISE CENTRALE (Cité des grands)", status: "Église mère" },
+  { slug: "lalala", name: "C.E.N - ÉGLISE LOCALE DE LALALA", status: "Église locale" },
+  { slug: "bikele", name: "C.E.N - ÉGLISE LOCALE DE BIKÉLÉ", status: "Église locale" },
+  { slug: "ntoum", name: "C.E.N - ANNEXE DE NTOUM", status: "Annexe" },
+  { slug: "essassa", name: "C.E.N - ANNEXE D’ESSASSA", status: "Annexe" },
+  { slug: "paris", name: "C.E.N - ANNEXE DE PARIS", status: "Annexe" },
 ].map((c) => ({ ...c, leader: null, address: null, phone: null, hours: null })) as Church[];
 
 export const LEADERS = [
