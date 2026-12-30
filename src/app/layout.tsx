@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { CSSProperties } from "react";
 import { Playfair_Display } from "next/font/google";
-import "./globals.css";
+import "./globals.css";import "./design.css"; import "./design.css"; import "./design.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import PwaRegister from "@/components/PwaRegister";
