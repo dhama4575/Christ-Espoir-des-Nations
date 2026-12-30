@@ -1,7 +1,5 @@
-// Données institutionnelles communiquées par la direction. Ne rien inventer ici :
-// les champs inconnus restent null et s'affichent comme "à compléter".
 export const MINISTRY = {
-  name: "Christ Espoir des Nations",
+  name: "CHRIST ESPOIR DES NATIONS",
   short: "CEN",
   founded: "Janvier 2006",
   history:
@@ -37,7 +35,7 @@ export const LEADERS = [
 
 export const THEMES = [
   { title: "La Double Faveur", period: null as string | null, current: false, image: null as string | null },
-  { title: "Sacerdoce et Royauté", period: "2027-2029", current: true, image: "/themes/sacerdoce-royaute-2027-2029.jpeg" },
+  { title: "Sacerdoce et Royauté", period: "2027-2028", current: true, image: "/themes/sacerdoce-royaute-2027-2029.jpeg" },
 ];
 
 export const NAV = [
