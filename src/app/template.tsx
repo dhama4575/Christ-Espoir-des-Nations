@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+
+const MENU = [
+  { href: "/", icon: "🏠", label: "Accueil" },
+  { href: "/eglises", icon: "⛪", label: "Églises" },
+  { href: "/music", icon: "🎵", label: "Musique" },
+  { href: "/direct", icon: "🎥", label: "Cultes" },
+];
 
 export default function Template({ children }: { children: React.ReactNode }) {
   const [src, setSrc] = useState("");
@@ -9,6 +17,11 @@ export default function Template({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
+    // La musique attend que le visiteur appuie sur lecture
+    if (!sessionStorage.getItem("cen-visite")) {
+      sessionStorage.setItem("cen-visite", "1");
+      sessionStorage.setItem("cen-pause", "1");
+    }
     const click = (e: MouseEvent) => {
       const el = e.target as HTMLElement;
       if (!(el instanceof HTMLImageElement)) return;
@@ -32,26 +45,4 @@ export default function Template({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      {children}
-
-      {path !== "/" && (
-        <button type="button" onClick={retour}
-          style={{ position: "fixed", left: 12, bottom: "calc(env(safe-area-inset-bottom) + 92px)", zIndex: 800, background: "#fff", color: "#3b0f8c", border: "2px solid #C9A227", borderRadius: 999, padding: "10px 18px", fontWeight: 700, boxShadow: "0 8px 20px rgba(0,0,0,0.25)" }}>
-          ‹ Retour
-        </button>
-      )}
-
-      {src && (
-        <div data-zoom role="dialog" aria-modal="true" onClick={close}
-          style={{ position: "fixed", inset: 0, zIndex: 9999, background: "rgba(0,0,0,0.95)", display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
-          <button type="button" onClick={(e) => { e.stopPropagation(); close(); }}
-            style={{ position: "absolute", top: "calc(env(safe-area-inset-top) + 12px)", left: 12, color: "#fff", background: "rgba(255,255,255,0.18)", borderRadius: 999, padding: "10px 18px", fontWeight: 700 }}>
-            ‹ Retour
-          </button>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={src} alt="" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "100%", maxHeight: "85vh", objectFit: "contain" }} />
-        </div>
-      )}
-    </>
-  );
-}
+      
