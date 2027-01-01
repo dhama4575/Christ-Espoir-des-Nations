@@ -86,4 +86,7 @@ export default function Page() {
         <button type="submit" className="btn-gold w-full">Envoyer</button>
         {msg && <p className="text-sm">{msg}</p>}
       </form>
-    
+        </main>
+  );
+}
+
