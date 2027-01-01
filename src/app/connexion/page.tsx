@@ -58,6 +58,8 @@ export default function Page() {
         <p className="text-center text-sm">
           Pas encore de compte ? <Link href="/inscription" className="font-semibold text-bordeaux">Créer mon compte</Link>
         </p>
+             <p className="text-center text-sm"><Link href="/mot-de-passe" className="font-semibold text-bordeaux">Mot de passe oublié ?</Link></p>
+        
       </form>
     </main>
   );
