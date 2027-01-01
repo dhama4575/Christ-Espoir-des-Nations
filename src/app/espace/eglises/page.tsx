@@ -16,7 +16,7 @@ type PastorRow = { slot: Slot; full_name: string | null; function_title: string 
 const STATUS: Record<string, string> = { mother: "Église mère", local: "Église locale", annex: "Annexe" };
 const SLOTS: { key: Slot; label: string }[] = [
   { key: "principal", label: "Pasteur principal" },
-  { key: "adjoint", label: "Pasteur adjoint" },
+  { key: "adjoint", label: "Pasteure assistante" },
   { key: "pasteur_1", label: "Pasteur 1 (facultatif)" },
   { key: "pasteur_2", label: "Pasteur 2 (facultatif)" },
   { key: "pasteur_3", label: "Pasteur 3 (facultatif)" },
