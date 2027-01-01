@@ -1,55 +1,30 @@
-html { scroll-behavior: smooth; }
-body {
-  background:
-    radial-gradient(900px 500px at 100% 0, rgba(124, 58, 237, 0.10), transparent 70%),
-    radial-gradient(700px 500px at 0 30%, rgba(201, 162, 39, 0.10), transparent 70%),
-    #fdfbf7;
-  -webkit-font-smoothing: antialiased;
-  line-height: 1.65;
+/* ===== Accueil moderne ===== */
+nav[aria-label="Accès rapide"] { gap: 10px; }
+nav[aria-label="Accès rapide"] a {
+  border-radius: 24px;
+  background: rgba(255,255,255,0.94);
+  border: 1px solid rgba(91,33,182,0.08);
+  box-shadow: 0 14px 34px rgba(30,11,69,0.16);
+  transition: transform .15s ease;
 }
-::selection { background: #c9a227; color: #fff; }
-body > header { text-transform: uppercase; box-shadow: 0 6px 24px rgba(46, 16, 101, 0.10); border-bottom: 1px solid rgba(201, 162, 39, 0.45); }
-main h1, main h2 { text-wrap: balance; line-height: 1.2; }
-.eyebrow { display: flex; align-items: center; gap: 10px; letter-spacing: 0.28em; text-transform: uppercase; font-weight: 600; color: #a3811c; }
-.eyebrow::before { content: ""; width: 28px; height: 2px; border-radius: 9px; background: #c9a227; }
-.text-center .eyebrow, .eyebrow.text-center { justify-content: center; }
-.card { border-radius: 22px; border: 1px solid rgba(201, 162, 39, 0.28); box-shadow: 0 1px 2px rgba(46, 16, 101, 0.06), 0 14px 36px -12px rgba(46, 16, 101, 0.18); }
-.btn-gold, .btn-outline { border-radius: 999px; font-weight: 600; letter-spacing: 0.03em; }
-.btn-gold { background: linear-gradient(135deg, #6d28d9, #3b0f8c); color: #fff; border: 1px solid rgba(243, 220, 140, 0.65); }
-.btn-outline { border: 1px solid #c9a227; }
-.btn-gold:active, .btn-outline:active { transform: scale(0.97); }
-main input:not([type="checkbox"]):not([type="file"]), main select, main textarea { border-radius: 14px; font-size: 16px; }
-:focus-visible { outline: 2px solid #c9a227; outline-offset: 2px; }
-body > footer { background: linear-gradient(160deg, #3b0f8c, #17062f); border-top: 3px solid #c9a227; }
-@media (max-width: 640px) {
-  main section[class*="py-"] { padding-top: 3rem; padding-bottom: 3rem; }
-  main .grid:has(> .card:nth-child(5)) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  main .grid:has(> .card:nth-child(5)) > .card { padding: 16px; overflow-wrap: anywhere; }
+nav[aria-label="Accès rapide"] a:active { transform: scale(.96); }
+nav[aria-label="Accès rapide"] a > span:first-child {
+  width: 52px; height: 52px; margin: 0 auto 6px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 18px; font-size: 0;
+  background: linear-gradient(145deg, #6D28D9, #24094f);
 }
+nav[aria-label="Accès rapide"] a > span:first-child::before {
+  content: ""; width: 26px; height: 26px; background: #F0D77A;
+  -webkit-mask: var(--ic) center / contain no-repeat;
+  mask: var(--ic) center / contain no-repeat;
+}
+nav[aria-label="Accès rapide"] a[href="/direct"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h12v10H3zM15 10l6-3v10l-6-3'/%3E%3C/svg%3E"); }
+nav[aria-label="Accès rapide"] a[href="/predications"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6c-2-2-5-2-9-1v14c4-1 7-1 9 1 2-2 5-2 9-1V5c-4-1-7-1-9 1zM12 6v14'/%3E%3C/svg%3E"); }
+nav[aria-label="Accès rapide"] a[href="/music"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H4zM17 14h3v6h-3z'/%3E%3C/svg%3E"); }
+nav[aria-label="Accès rapide"] a[href="/dons"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20S3 15 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.5C21 15 12 20 12 20z'/%3E%3C/svg%3E"); }
 
-/* Tableau de bord administrateur */
-main :has(> a:is(.btn-gold, .btn-outline):nth-of-type(6)) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px !important; }
-@media (min-width: 768px) { main :has(> a:is(.btn-gold, .btn-outline):nth-of-type(6)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-main :has(> a:is(.btn-gold, .btn-outline):nth-of-type(6)) > :not(a):not(button):not(form) { grid-column: 1 / -1; }
-main :has(> a:is(.btn-gold, .btn-outline):nth-of-type(6)) > a:is(.btn-gold, .btn-outline) {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-  text-align: center; min-height: 112px; width: 100%; margin: 0 !important; padding: 14px 8px !important;
-  border: 0; border-radius: 20px; background: linear-gradient(145deg, #2563eb, #1e3a8a); color: #fff;
-  font-size: 12.5px !important; line-height: 1.3; letter-spacing: 0; text-transform: none !important;
-  box-shadow: 0 10px 22px -12px rgba(30, 58, 138, 0.7);
-}
-main :has(> a:is(.btn-gold, .btn-outline):nth-of-type(6)) > a:is(.btn-gold, .btn-outline)::before {
-  content: "⚙️"; display: flex; align-items: center; justify-content: center;
-  width: 46px; height: 46px; border-radius: 14px; background: rgba(255, 255, 255, 0.18); font-size: 24px;
-}
-main :has(> a:nth-of-type(6)) > a[href*="message"]::before { content: "✉️" !important; }
-main :has(> a:nth-of-type(6)) > a:is([href*="annuaire"], [href*="fidele"], [href*="membre"])::before { content: "👥" !important; }
-main :has(> a:nth-of-type(6)) > a[href*="annonce"]::before { content: "📢" !important; }
-main :has(> a:nth-of-type(6)) > a[href*="secretariat"]::before { content: "🗂️" !important; }
-main :has(> a:nth-of-type(6)) > a[href*="eglise"]::before { content: "⛪" !important; }
-main :has(> a:nth-of-type(6)) > a:is([href*="contenu"], [href*="publi"])::before { content: "📝" !important; }
-main :has(> a:nth-of-type(6)) > a:is([href*="dispo"], [href*="pasteur"])::before { content: "🕒" !important; }
-main :has(> a:nth-of-type(6)) > a:is([href*="culte"], [href*="direct"], [href*="reunion"])::before { content: "🎥" !important; }
-main :has(> a:nth-of-type(6)) > a:is([href*="predication"], [href*="enseignement"])::before { content: "📖" !important; }
-main :has(> a:nth-of-type(6)) > a[href*="musi"]::before { content: "🎵" !important; }
-main :has(> a:nth-of-type(6)) > a:is([href*="histor"], [href*="journal"])::before { content: "📜" !important; }
+main h1, main h2 { letter-spacing: -0.02em; }
+main a[href^="/eglises/"] { border-radius: 24px; transition: transform .15s ease; }
+main a[href^="/eglises/"]:active { transform: scale(.97); }
+main a[href="/galerie"].snap-center { border-radius: 28px; box-shadow: 0 16px 40px rgba(30,11,69,0.22); }
