@@ -5,10 +5,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 const MENU = [
-  { href: "/", icon: "🏠", label: "Accueil" },
-  { href: "/eglises", icon: "⛪", label: "Églises" },
-  { href: "/music", icon: "🎵", label: "Musique" },
-  { href: "/direct", icon: "🎥", label: "Cultes" },
+  { href: "/", label: "Accueil", d: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
+  { href: "/eglises", label: "Églises", d: "M12 2v5M9.5 4.5h5M6 21V11l6-4 6 4v10M3 21h18M10 21v-4a2 2 0 0 1 4 0v4" },
+  { href: "/music", label: "Musique", d: "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" },
+  { href: "/direct", label: "Cultes", d: "M3 7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM15 10l6-3v10l-6-3" },
 ];
 
 export default function Template({ children }: { children: React.ReactNode }) {
@@ -48,24 +48,29 @@ export default function Template({ children }: { children: React.ReactNode }) {
       <style>{`
         [data-lecteur] > div[style*="left: 8px"] { bottom: calc(env(safe-area-inset-bottom) + 68px) !important; }
         body > footer { padding-bottom: 80px; }
+        .card { border-radius: 20px; box-shadow: 0 10px 30px rgba(46,16,101,0.08); }
+        .btn-gold, .btn-outline { border-radius: 999px; transition: transform .15s ease; }
+        .btn-gold:active, .btn-outline:active, nav a:active { transform: scale(.96); }
       `}</style>
       {children}
 
       {path !== "/" && (
         <button type="button" onClick={retour}
-          style={{ position: "fixed", left: 12, bottom: "calc(env(safe-area-inset-bottom) + 152px)", zIndex: 800, background: "#fff", color: "#3b0f8c", border: "2px solid #C9A227", borderRadius: 999, padding: "8px 16px", fontWeight: 700, boxShadow: "0 8px 20px rgba(0,0,0,0.25)" }}>
+          style={{ position: "fixed", left: 12, bottom: "calc(env(safe-area-inset-bottom) + 152px)", zIndex: 800, background: "rgba(255,255,255,0.9)", color: "#3b0f8c", border: "1px solid rgba(91,33,182,0.18)", borderRadius: 999, padding: "8px 16px", fontWeight: 700, boxShadow: "0 8px 20px rgba(0,0,0,0.25)" }}>
           ‹ Retour
         </button>
       )}
 
       <nav aria-label="Menu principal"
-        style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 850, display: "flex", background: "#fff", borderTop: "1px solid #e5ddf5", paddingBottom: "env(safe-area-inset-bottom)", boxShadow: "0 -4px 16px rgba(46,16,101,0.10)" }}>
+        style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 850, display: "flex", background: "rgba(255,255,255,0.86)", backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)", borderTop: "1px solid rgba(91,33,182,0.10)", paddingBottom: "env(safe-area-inset-bottom)", boxShadow: "0 -4px 16px rgba(46,16,101,0.10)" }}>
         {MENU.map((m) => {
           const actif = m.href === "/" ? path === "/" : path.startsWith(m.href);
           return (
             <Link key={m.href} href={m.href}
               style={{ flex: 1, textAlign: "center", padding: "8px 0", color: actif ? "#5B21B6" : "#6b6480", fontWeight: actif ? 700 : 500, fontSize: 11 }}>
-              <span style={{ display: "block", fontSize: 20 }}>{m.icon}</span>
+              <span style={{ display: "flex", justifyContent: "center", alignItems: "center", width: 52, height: 28, margin: "0 auto 2px", borderRadius: 999, background: actif ? "rgba(91,33,182,0.12)" : "transparent" }}>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={actif ? 2.2 : 1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={m.d} /></svg>
+              </span>
               {m.label}
             </Link>
           );
