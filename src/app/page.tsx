@@ -11,6 +11,8 @@ type Live = { id: string; title: string; kind: string; starts_at: string; is_liv
 type News = { id: string; title: string; body: string | null; published_at: string | null };
 type Sermon = { id: string; title: string; preacher: string | null; preached_on: string | null; youtube_video_id: string | null };
 type Gallery = { id: string; caption: string | null; category: string; storage_path: string; hidden: boolean; source_file: string | null };
+type Song = { id: string; title: string; artist: string | null; cover_path: string | null };
+type Evenement = { id: string; title: string; starts_at: string; location: string | null; image_path: string | null };
 
 const base = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const media = (p: string) => (p.startsWith("/") ? p : `${base}/storage/v1/object/public/media/${p}`);
@@ -22,12 +24,14 @@ async function loadHome() {
   const safe = async <T,>(f: () => PromiseLike<{ data: T | null }>, fallback: T): Promise<T> => {
     try { const r = await f(); return r.data ?? fallback; } catch { return fallback; }
   };
-  const [meetings, news, sermons, gallery, hero] = await Promise.all([
+  const [meetings, news, sermons, gallery, hero, songs, events] = await Promise.all([
     safe(() => sb.from("online_meetings").select("id,title,kind,starts_at,is_live").eq("visibility", "public").order("starts_at", { ascending: false }).limit(20), [] as Live[]),
     safe(() => sb.from("announcements").select("id,title,body,published_at").is("church_id", null).eq("visibility", "public").eq("category", "annonce").order("published_at", { ascending: false }).limit(3), [] as News[]),
     safe(() => sb.from("sermons").select("id,title,preacher,preached_on,youtube_video_id").eq("visibility", "public").order("preached_on", { ascending: false, nullsFirst: false }).limit(3), [] as Sermon[]),
     safe(() => sb.from("gallery_photos").select("id,caption,category,storage_path,hidden,source_file").order("created_at", { ascending: false }).limit(300), [] as Gallery[]),
     safe(() => sb.from("site_settings").select("value").eq("key", "hero").maybeSingle(), null as { value: { video_path?: string | null } } | null),
+    safe(() => sb.from("tracks").select("id,title,artist,cover_path").eq("is_published", true).order("created_at", { ascending: false }).limit(8), [] as Song[]),
+    safe(() => sb.from("events").select("id,title,starts_at,location,image_path").gte("starts_at", new Date().toISOString()).order("starts_at", { ascending: true }).limit(5), [] as Evenement[]),
   ]);
   const limit = Date.now() - 3 * 3600 * 1000;
   const live = (meetings as Live[]).filter((m) => m.is_live || new Date(m.starts_at).getTime() >= limit);
@@ -43,7 +47,10 @@ async function loadHome() {
   }).slice(0, 4);
 
   const videoPath = (hero as { value: { video_path?: string | null } } | null)?.value?.video_path ?? null;
-  return { live: live.slice(0, 3), news: news as News[], sermons: sermons as Sermon[], photos: [...added, ...fixed], video: videoPath ? media(videoPath) : null };
+  return {
+    live: live.slice(0, 3), news: news as News[], sermons: sermons as Sermon[], songs: songs as Song[], events: events as Evenement[],
+    photos: [...added, ...fixed], video: videoPath ? media(videoPath) : null,
+  };
 }
 
 const acces = [
@@ -68,19 +75,21 @@ function Titre({ text, href }: { text: string; href: string }) {
 const Vide = ({ text }: { text: string }) => <p className="mx-4 rounded-3xl bg-white p-5 text-sm text-[#6b6480] shadow">{text}</p>;
 
 export default async function Home() {
-  const { live, news, sermons, photos, video } = await loadHome();
+  const { live, news, sermons, songs, events, photos, video } = await loadHome();
   return (
     <main className="mx-auto max-w-3xl pb-6">
-      <section className="relative isolate mx-3 mt-3 flex min-h-[420px] items-end overflow-hidden rounded-[32px] bg-[#24094f] shadow-2xl">
+      <section className="relative isolate mx-3 mt-3 flex min-h-[480px] items-end overflow-hidden rounded-[32px] bg-[#24094f] shadow-2xl">
         <Image src="/themes/sacerdoce-royaute-2027-2029.jpeg" alt="Thème Sacerdoce et Royauté 2027-2028" fill priority sizes="(max-width: 768px) 100vw, 768px" className="-z-10 object-cover" />
         {video && <HeroVideo src={video} poster="/themes/sacerdoce-royaute-2027-2029.jpeg" />}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#12042b] via-[#12042b]/60 to-transparent" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#12042b] via-[#12042b]/70 to-transparent" />
         <div className="w-full p-5">
           <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#F0D77A]">Thème 2027 - 2028</p>
           <h1 className="mt-1 text-4xl font-extrabold leading-none text-white">Sacerdoce et Royauté</h1>
+          <p className="mt-3 text-sm text-white/90"><b>Vision :</b> {MINISTRY.vision}</p>
+          <p className="text-sm text-white/90"><b>Mission :</b> {MINISTRY.mission}</p>
           <div className="mt-4 flex gap-2">
-            <Link href="/direct" className="flex-1 rounded-full bg-[#F0D77A] px-4 py-3 text-center text-sm font-bold text-[#1e0b45]">Rejoindre un culte</Link>
-            <Link href="/eglises" className="flex-1 rounded-full bg-white/20 px-4 py-3 text-center text-sm font-bold text-white backdrop-blur">Nos églises</Link>
+            <Link href="/ministere" className="flex-1 rounded-full bg-white/20 px-3 py-3 text-center text-sm font-bold text-white backdrop-blur">Découvrir notre ministère</Link>
+            <Link href="/direct" className="flex-1 rounded-full bg-[#F0D77A] px-3 py-3 text-center text-sm font-bold text-[#1e0b45]">Rejoindre un culte</Link>
           </div>
         </div>
       </section>
@@ -104,6 +113,43 @@ export default async function Home() {
               <p className="text-xs font-bold uppercase text-[#6D28D9]">{m.is_live ? "● En direct" : "Programmé"}</p>
               <p className="mt-2 font-bold text-[#1e0b45]">{m.title}</p>
               <p className="mt-1 text-xs text-[#6b6480]">{dt(m.starts_at)}</p>
+            </Link>
+          ))}
+        </div>
+      )}
+
+      <Titre text="CEN MUSIC" href="/music" />
+      {songs.length === 0 ? <Vide text="Aucun morceau publié pour le moment." /> : (
+        <div className={row}>
+          {songs.map((s) => (
+            <Link key={s.id} href="/music" className="w-36 shrink-0 snap-start">
+              {s.cover_path ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={media(s.cover_path)} alt="" loading="lazy" className="h-36 w-36 rounded-3xl object-cover shadow-lg" />
+              ) : (
+                <span className="flex h-36 w-36 items-center justify-center rounded-3xl bg-gradient-to-br from-[#6D28D9] to-[#1e0b45] text-3xl font-extrabold text-[#F0D77A] shadow-lg">CEN</span>
+              )}
+              <p className="mt-2 truncate text-sm font-bold text-[#1e0b45]">{s.title}</p>
+              <p className="truncate text-xs text-[#6b6480]">{s.artist ?? "CEN MUSIC"}</p>
+            </Link>
+          ))}
+        </div>
+      )}
+
+      <Titre text="Événements à venir" href="/evenements" />
+      {events.length === 0 ? <Vide text="Aucun événement annoncé pour le moment." /> : (
+        <div className={row}>
+          {events.map((e) => (
+            <Link key={e.id} href="/evenements" className={tile}>
+              {e.image_path && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={media(e.image_path)} alt="" loading="lazy" className="aspect-video w-full object-cover" />
+              )}
+              <div className="p-4">
+                <p className="text-xs font-bold text-[#6D28D9]">{dt(e.starts_at)}</p>
+                <p className="mt-1 font-bold text-[#1e0b45]">{e.title}</p>
+                {e.location && <p className="mt-1 text-xs text-[#6b6480]">{e.location}</p>}
+              </div>
             </Link>
           ))}
         </div>
@@ -166,8 +212,6 @@ export default async function Home() {
 
       <section className="mx-4 mt-6 rounded-3xl bg-white p-5 shadow-lg">
         <h2 className="text-xl font-extrabold text-[#1e0b45]">Qui sommes-nous</h2>
-        <p className="mt-2 text-sm text-[#4b4462]"><b>Vision :</b> {MINISTRY.vision}</p>
-        <p className="mt-1 text-sm text-[#4b4462]"><b>Mission :</b> {MINISTRY.mission}</p>
         <details className="mt-3 text-sm text-[#4b4462]">
           <summary className="font-bold text-[#6D28D9]">Lire notre histoire</summary>
           <p className="mt-2 leading-relaxed">{MINISTRY.history}</p>
