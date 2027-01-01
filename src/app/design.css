@@ -1,30 +1,41 @@
-/* ===== Accueil moderne ===== */
-nav[aria-label="Accès rapide"] { gap: 10px; }
-nav[aria-label="Accès rapide"] a {
-  border-radius: 24px;
-  background: rgba(255,255,255,0.94);
-  border: 1px solid rgba(91,33,182,0.08);
-  box-shadow: 0 14px 34px rgba(30,11,69,0.16);
-  transition: transform .15s ease;
+/* ===== Style moderne : toutes les pages ===== */
+header img[alt="Logo Christ Espoir des Nations"] ~ * {
+  text-transform: uppercase; letter-spacing: .04em; font-size: 14px; font-weight: 800; line-height: 1.25;
 }
-nav[aria-label="Accès rapide"] a:active { transform: scale(.96); }
-nav[aria-label="Accès rapide"] a > span:first-child {
-  width: 52px; height: 52px; margin: 0 auto 6px;
-  display: flex; align-items: center; justify-content: center;
-  border-radius: 18px; font-size: 0;
-  background: linear-gradient(145deg, #6D28D9, #24094f);
-}
-nav[aria-label="Accès rapide"] a > span:first-child::before {
-  content: ""; width: 26px; height: 26px; background: #F0D77A;
-  -webkit-mask: var(--ic) center / contain no-repeat;
-  mask: var(--ic) center / contain no-repeat;
-}
-nav[aria-label="Accès rapide"] a[href="/direct"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h12v10H3zM15 10l6-3v10l-6-3'/%3E%3C/svg%3E"); }
-nav[aria-label="Accès rapide"] a[href="/predications"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6c-2-2-5-2-9-1v14c4-1 7-1 9 1 2-2 5-2 9-1V5c-4-1-7-1-9 1zM12 6v14'/%3E%3C/svg%3E"); }
-nav[aria-label="Accès rapide"] a[href="/music"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H4zM17 14h3v6h-3z'/%3E%3C/svg%3E"); }
-nav[aria-label="Accès rapide"] a[href="/dons"] { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20S3 15 3 8.5A4.5 4.5 0 0 1 12 6a4.5 4.5 0 0 1 9 2.5C21 15 12 20 12 20z'/%3E%3C/svg%3E"); }
+header { box-shadow: 0 6px 24px rgba(30,11,69,0.08); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
 
-main h1, main h2 { letter-spacing: -0.02em; }
-main a[href^="/eglises/"] { border-radius: 24px; transition: transform .15s ease; }
-main a[href^="/eglises/"]:active { transform: scale(.97); }
-main a[href="/galerie"].snap-center { border-radius: 28px; box-shadow: 0 16px 40px rgba(30,11,69,0.22); }
+body { background-image: radial-gradient(900px 500px at 50% -100px, rgba(109,40,217,0.10), transparent 70%); }
+
+h1.text-gold-light {
+  font-weight: 800; letter-spacing: -0.03em;
+  background: linear-gradient(100deg, #24094f, #6D28D9 70%, #a3811c);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.eyebrow { font-weight: 700; letter-spacing: .22em; }
+
+.card {
+  border-radius: 24px;
+  border: 1px solid rgba(91,33,182,0.08);
+  box-shadow: 0 12px 32px rgba(30,11,69,0.09);
+}
+a.card { transition: transform .18s ease, box-shadow .18s ease; }
+a.card:active { transform: scale(.98); }
+@media (hover: hover) {
+  a.card:hover { transform: translateY(-4px); box-shadow: 0 20px 44px rgba(30,11,69,0.16); }
+}
+
+.btn-gold, .btn-outline { border-radius: 999px; font-weight: 700; transition: transform .15s ease, box-shadow .15s ease; }
+.btn-gold { box-shadow: 0 10px 24px rgba(91,33,182,0.22); }
+.btn-gold:active, .btn-outline:active { transform: scale(.96); }
+
+form input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), form select, form textarea {
+  border-radius: 16px; font-size: 16px;
+}
+form input:focus, form select:focus, form textarea:focus { box-shadow: 0 0 0 4px rgba(109,40,217,0.14); }
+input[type="file"]::file-selector-button {
+  border: 0; border-radius: 999px; padding: 10px 16px; margin-right: 10px;
+  background: rgba(91,33,182,0.10); color: #3b0f8c; font-weight: 700;
+}
+
+.placeholder-note { border-radius: 20px; }
+main img.rounded-xl, main video, main iframe { border-radius: 20px; }
