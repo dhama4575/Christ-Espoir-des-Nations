@@ -100,4 +100,87 @@ export default async function Home() {
       {live.length === 0 ? <Vide text="Aucun culte en direct ni programmé pour le moment." /> : (
         <div className={row}>
           {live.map((m) => (
-            
+                     <Link key={m.id} href={`/direct/${m.id}`} className={tile + " p-5"}>
+              <p className="text-xs font-bold uppercase text-[#6D28D9]">{m.is_live ? "● En direct" : "Programmé"}</p>
+              <p className="mt-2 font-bold text-[#1e0b45]">{m.title}</p>
+              <p className="mt-1 text-xs text-[#6b6480]">{dt(m.starts_at)}</p>
+            </Link>
+          ))}
+        </div>
+      )}
+
+      <Titre text="Prédications" href="/predications" />
+      {sermons.length === 0 ? <Vide text="Aucune prédication publiée pour le moment." /> : (
+        <div className={row}>
+          {sermons.map((s) => (
+            <Link key={s.id} href="/predications" className={tile}>
+              {s.youtube_video_id && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={`https://i.ytimg.com/vi/${s.youtube_video_id}/hqdefault.jpg`} alt="" loading="lazy" className="aspect-video w-full object-cover" />
+              )}
+              <div className="p-4">
+                <p className="font-bold text-[#1e0b45]">{s.title}</p>
+                <p className="mt-1 text-xs text-[#6b6480]">{s.preacher ?? (s.preached_on ? jour(s.preached_on) : "")}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
+
+      <Titre text="Actualités" href="/actualites" />
+      {news.length === 0 ? <Vide text="Aucune actualité publiée pour le moment." /> : (
+        <div className={row}>
+          {news.map((a) => (
+            <Link key={a.id} href="/actualites" className={tile + " p-5"}>
+              {a.published_at && <p className="text-xs font-bold text-[#6D28D9]">{jour(a.published_at)}</p>}
+              <p className="mt-2 font-bold text-[#1e0b45]">{a.title}</p>
+              {a.body && <p className="mt-1 line-clamp-3 text-sm text-[#6b6480]">{a.body}</p>}
+            </Link>
+          ))}
+        </div>
+      )}
+
+      {photos.length > 0 && (
+        <>
+          <Titre text="En images" href="/galerie" />
+          <div className={row}>
+            {photos.map((p) => (
+              <Link key={p.src} href="/galerie" className="relative h-52 w-40 shrink-0 snap-start overflow-hidden rounded-3xl bg-[#24094f]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.src} alt={p.alt} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
+
+      <Titre text="Nos églises" href="/eglises" />
+      <div className={row}>
+        {CHURCHES.map((c) => (
+          <Link key={c.slug} href={`/eglises/${c.slug}`} className="flex h-32 w-44 shrink-0 snap-start flex-col justify-end rounded-3xl bg-gradient-to-br from-[#6D28D9] to-[#1e0b45] p-4 text-white shadow-lg">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-[#F0D77A]">{c.status}</span>
+            <span className="font-bold">{c.name}</span>
+          </Link>
+        ))}
+      </div>
+
+      <section className="mx-4 mt-6 rounded-3xl bg-white p-5 shadow-lg">
+        <h2 className="text-xl font-extrabold text-[#1e0b45]">Qui sommes-nous</h2>
+        <p className="mt-2 text-sm text-[#4b4462]"><b>Vision :</b> {MINISTRY.vision}</p>
+        <p className="mt-1 text-sm text-[#4b4462]"><b>Mission :</b> {MINISTRY.mission}</p>
+        <details className="mt-3 text-sm text-[#4b4462]">
+          <summary className="font-bold text-[#6D28D9]">Lire notre histoire</summary>
+          <p className="mt-2 leading-relaxed">{MINISTRY.history}</p>
+          <p className="mt-2">Fondateur : {MINISTRY.founder} · Directeur international : {MINISTRY.director}</p>
+        </details>
+        <Link href="/ministere" className="mt-4 inline-block text-sm font-bold text-[#6D28D9]">Découvrir le ministère →</Link>
+      </section>
+
+      <div className="mx-4 mt-4 grid grid-cols-2 gap-3">
+        <Link href="/dons" className="rounded-3xl bg-[#F0D77A] p-5 font-bold text-[#1e0b45] shadow-lg">Soutenir le ministère →</Link>
+        <Link href="/contact" className="rounded-3xl bg-[#24094f] p-5 font-bold text-white shadow-lg">Demander une prière →</Link>
+      </div>
+    </main>
+  );
+}
+   
