@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 
 export type Track = {
   id: string; title: string; artist: string | null; audio_url: string; cover_url: string | null;
@@ -26,6 +27,7 @@ const ICONS = {
   shuffle: "M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5",
   repeat: "M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3",
   note: "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
+  share: "M4 12v8h16v-8M12 15V3M7 8l5-5 5 5",
 };
 
 function Icon({ name, size = 22 }: { name: keyof typeof ICONS; size?: number }) {
@@ -66,6 +68,7 @@ export default function MusicPlayer({ tracks, albums, playlists }: { tracks: Tra
   const [shuffle, setShuffle] = useState(false);
   const [repeat, setRepeat] = useState(false);
   const [err, setErr] = useState(false);
+  const [volume, setVolume] = useState(1);
 
   const byId = useMemo(() => new Map(tracks.map((t) => [t.id, t])), [tracks]);
 
@@ -89,6 +92,10 @@ export default function MusicPlayer({ tracks, albums, playlists }: { tracks: Tra
     a.src = track.audio_url;
     a.play().catch(() => setPlaying(false));
   }, [track]);
+
+  useEffect(() => {
+    if (audio.current) audio.current.volume = volume;
+  }, [volume]);
 
   function playTrack(id: string) {
     setQueue(list.map((t) => t.id));
@@ -128,6 +135,11 @@ export default function MusicPlayer({ tracks, albums, playlists }: { tracks: Tra
     } else move(1);
   }
 
+  function partager(t: Track) {
+    const texte = `Écoute « ${t.title} » sur CEN MUSIC : ${window.location.origin}/music/${t.id}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(texte)}`, "_blank", "noopener");
+  }
+
   useEffect(() => {
     if (!track || typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
     navigator.mediaSession.metadata = new MediaMetadata({
@@ -144,7 +156,7 @@ export default function MusicPlayer({ tracks, albums, playlists }: { tracks: Tra
   }, [track, queue, shuffle]);
 
   const chip = (on: boolean) => "shrink-0 rounded-full px-4 py-2 text-xs font-semibold " + (on ? "bg-[#F0D77A] text-[#1e0b45]" : "bg-white/10 text-white");
-  const round = (on: boolean) => "flex h-10 w-10 items-center justify-center rounded-full " + (on ? "text-[#F0D77A]" : "text-white/80");
+  const round = (on: boolean) => "flex h-10 w-10 shrink-0 items-center justify-center rounded-full " + (on ? "text-[#F0D77A]" : "text-white/80");
   const field = "w-full rounded-full bg-white/10 px-4 py-3 text-sm text-white outline-none";
 
   return (
@@ -180,8 +192,8 @@ export default function MusicPlayer({ tracks, albums, playlists }: { tracks: Tra
 
         <ul className="mt-3">
           {list.map((t) => (
-            <li key={t.id}>
-              <button type="button" onClick={() => playTrack(t.id)} className={"flex w-full items-center gap-3 rounded-2xl p-2 text-left active:scale-[0.98] " + (t.id === current ? "bg-white/10" : "")}>
+            <li key={t.id} className={"flex items-center rounded-2xl " + (t.id === current ? "bg-white/10" : "")}>
+              <button type="button" onClick={() => playTrack(t.id)} className="flex min-w-0 grow items-center gap-3 p-2 text-left active:scale-[0.98]">
                 <Cover url={t.cover_url} size="h-14 w-14" />
                 <span className="min-w-0 grow">
                   <span className={"block truncate font-semibold " + (t.id === current ? "text-[#F0D77A]" : "text-white")}>{t.title}</span>
@@ -189,6 +201,7 @@ export default function MusicPlayer({ tracks, albums, playlists }: { tracks: Tra
                 </span>
                 <span className="text-white/70"><Icon name={t.id === current && playing ? "pause" : "play"} size={18} /></span>
               </button>
+              <Link href={`/music/${t.id}`} aria-label={"Page et partage : " + t.title} className={round(false)}><Icon name="share" size={18} /></Link>
             </li>
           ))}
         </ul>
@@ -203,14 +216,15 @@ export default function MusicPlayer({ tracks, albums, playlists }: { tracks: Tra
       {track && (
         <div className="fixed inset-x-2 mx-auto max-w-xl rounded-2xl bg-[#1e0b45]/95 p-3 text-white shadow-2xl backdrop-blur"
           style={{ bottom: "calc(env(safe-area-inset-bottom) + 70px)", zIndex: 860 }}>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <Cover url={track.cover_url} size="h-12 w-12" />
             <div className="min-w-0 grow">
               <p className="truncate text-sm font-semibold">{track.title}</p>
               <p className="truncate text-xs text-white/60">{err ? "Lecture impossible" : track.artist ?? "CEN MUSIC"}</p>
             </div>
+            <button type="button" onClick={() => partager(track)} aria-label="Partager sur WhatsApp" className={round(false)}><Icon name="share" size={18} /></button>
             <button type="button" onClick={prev} aria-label="Précédent" className={round(false)}><Icon name="prev" /></button>
-            <button type="button" onClick={toggle} aria-label={playing ? "Pause" : "Lecture"} className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#1e0b45]"><Icon name={playing ? "pause" : "play"} /></button>
+            <button type="button" onClick={toggle} aria-label={playing ? "Pause" : "Lecture"} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[#1e0b45]"><Icon name={playing ? "pause" : "play"} /></button>
             <button type="button" onClick={() => move(1)} aria-label="Suivant" className={round(false)}><Icon name="next" /></button>
           </div>
           <div className="mt-2 flex items-center gap-2 text-xs tabular-nums text-white/60">
@@ -219,6 +233,8 @@ export default function MusicPlayer({ tracks, albums, playlists }: { tracks: Tra
               onChange={(e) => { if (audio.current) audio.current.currentTime = Number(e.target.value); }}
               className="h-1 grow accent-[#F0D77A]" />
             <span>{fmt(dur)}</span>
+            <input type="range" min={0} max={1} step={0.05} value={volume} aria-label="Volume"
+              onChange={(e) => setVolume(Number(e.target.value))} className="hidden h-1 w-20 accent-[#F0D77A] sm:block" />
           </div>
         </div>
       )}
