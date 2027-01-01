@@ -179,7 +179,8 @@ export default async function Home() {
 
       <div className="mx-4 mt-4 grid grid-cols-2 gap-3">
         <Link href="/dons" className="rounded-3xl bg-[#F0D77A] p-5 font-bold text-[#1e0b45] shadow-lg">Soutenir le ministère →</Link>
-        <Link href="/<Link href="/priere" ...
+                <Link href="/priere" className="rounded-3xl bg-[#24094f] p-5 font-bold text-white shadow-lg">Demander une prière →</Link>
+
 " className="rounded-3xl bg-[#24094f] p-5 font-bold text-white shadow-lg">Demander une prière →</Link>
       </div>
     </main>
