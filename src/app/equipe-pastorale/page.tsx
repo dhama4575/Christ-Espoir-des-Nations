@@ -14,7 +14,7 @@ type Row = {
 const ORDER_STATUS: Record<string, number> = { mother: 0, local: 1, annex: 2 };
 const SLOT_ORDER = ["principal", "adjoint", "pasteur_1", "pasteur_2", "pasteur_3"];
 const SLOT_LABEL: Record<string, string> = {
-  principal: "Pasteur principal", adjoint: "Pasteur adjoint", pasteur_1: "Pasteur", pasteur_2: "Pasteur", pasteur_3: "Pasteur",
+  principal: "Pasteur principal", adjoint: "Pasteure assistante", pasteur_1: "Pasteur", pasteur_2: "Pasteur", pasteur_3: "Pasteur",
 };
 
 function waLink(n: string | null): string | null {
