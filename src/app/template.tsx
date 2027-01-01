@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { supabaseBrowser } from "@/lib/supabase";
 
 const MENU = [
   { href: "/", label: "Accueil", d: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
@@ -10,6 +11,59 @@ const MENU = [
   { href: "/music", label: "Musique", d: "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" },
   { href: "/direct", label: "Cultes", d: "M3 7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM15 10l6-3v10l-6-3" },
 ];
+
+function Publicite() {
+  const [img, setImg] = useState("");
+  const [admin, setAdmin] = useState(false);
+  const [msg, setMsg] = useState("");
+
+  useEffect(() => {
+    (async () => {
+      const sb = supabaseBrowser();
+      const { data } = await sb.from("site_settings").select("value").eq("key", "publicite").maybeSingle();
+      const p = (data?.value as { image_path?: string } | null)?.image_path;
+      if (p) setImg(sb.storage.from("media").getPublicUrl(p).data.publicUrl);
+      const { data: roles } = await sb.from("user_roles").select("role");
+      setAdmin(Boolean(roles?.some((r: { role: string }) => r.role === "super_admin" || r.role === "international")));
+    })();
+  }, []);
+
+  async function enregistrer(path: string) {
+    const sb = supabaseBrowser();
+    const { error } = await sb.from("site_settings").upsert({ key: "publicite", value: path ? { image_path: path } : {} });
+    if (error) return setMsg("Enregistrement impossible.");
+    setImg(path ? sb.storage.from("media").getPublicUrl(path).data.publicUrl : "");
+    setMsg(path ? "Publicité publiée." : "Publicité retirée.");
+  }
+
+  async function choisir(file?: File) {
+    if (!file) return;
+    setMsg("Envoi en cours...");
+    const path = `site/pub-${Date.now()}.${file.name.split(".").pop()}`;
+    const { error } = await supabaseBrowser().storage.from("media").upload(path, file, { contentType: file.type });
+    if (error) return setMsg("Envoi refusé.");
+    await enregistrer(path);
+  }
+
+  if (!img && !admin) return null;
+  return (
+    <section data-zoom style={{ maxWidth: 768, margin: "0 auto 16px", padding: "0 16px" }}>
+      <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: 2, color: "#6b6480", marginBottom: 6 }}>PUBLICITÉ</p>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {img && <img src={img} alt="Publicité" loading="lazy" style={{ width: "100%", borderRadius: 24 }} />}
+      {admin && (
+        <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
+          <label className="btn-gold" style={{ cursor: "pointer", fontSize: 12 }}>
+            {img ? "Changer l’image" : "Ajouter une image"}
+            <input type="file" accept="image/*" hidden onChange={(e) => choisir(e.target.files?.[0])} />
+          </label>
+          {img && <button type="button" className="btn-outline" style={{ fontSize: 12 }} onClick={() => enregistrer("")}>Retirer</button>}
+        </div>
+      )}
+      {msg && <p style={{ fontSize: 13, marginTop: 6 }}>{msg}</p>}
+    </section>
+  );
+}
 
 export default function Template({ children }: { children: React.ReactNode }) {
   const [src, setSrc] = useState("");
@@ -53,6 +107,7 @@ export default function Template({ children }: { children: React.ReactNode }) {
         .btn-gold:active, .btn-outline:active, nav a:active { transform: scale(.96); }
       `}</style>
       {children}
+      {path === "/" && <Publicite />}
 
       {path !== "/" && (
         <button type="button" onClick={retour}
