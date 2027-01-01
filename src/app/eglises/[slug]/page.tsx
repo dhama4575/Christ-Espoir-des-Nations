@@ -27,7 +27,7 @@ const CATS: Record<string, string> = {
 const STATUS: Record<string, string> = { mother: "Église mère", local: "Église locale", annex: "Annexe" };
 const SLOT_ORDER = ["principal", "adjoint", "pasteur_1", "pasteur_2", "pasteur_3"];
 const SLOT_LABEL: Record<string, string> = {
-  principal: "Pasteur principal", adjoint: "Pasteur adjoint",
+  principal: "Pasteur principal", adjoint: "Pasteure assistante",
   pasteur_1: "Pasteur", pasteur_2: "Pasteur", pasteur_3: "Pasteur",
 };
 
