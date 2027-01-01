@@ -11,7 +11,7 @@ type Pastor = {
 };
 
 const SLOT_LABEL: Record<string, string> = {
-  principal: "Pasteur principal", adjoint: "Pasteur adjoint",
+  principal: "Pasteur principal", adjoint: "Pasteure assistante",
   pasteur_1: "Pasteur 1", pasteur_2: "Pasteur 2", pasteur_3: "Pasteur 3",
 };
 const ORDER = ["principal", "adjoint", "pasteur_1", "pasteur_2", "pasteur_3"];
