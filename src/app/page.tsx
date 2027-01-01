@@ -1,4 +1,3 @@
-import Pub from "@/components/Pub";
 import Image from "next/image";
 import Link from "next/link";
 import HeroVideo from "@/components/HeroVideo";
@@ -101,7 +100,7 @@ export default async function Home() {
       {live.length === 0 ? <Vide text="Aucun culte en direct ni programmé pour le moment." /> : (
         <div className={row}>
           {live.map((m) => (
-                     <Link key={m.id} href={`/direct/${m.id}`} className={tile + " p-5"}>
+            <Link key={m.id} href={`/direct/${m.id}`} className={tile + " p-5"}>
               <p className="text-xs font-bold uppercase text-[#6D28D9]">{m.is_live ? "● En direct" : "Programmé"}</p>
               <p className="mt-2 font-bold text-[#1e0b45]">{m.title}</p>
               <p className="mt-1 text-xs text-[#6b6480]">{dt(m.starts_at)}</p>
@@ -179,11 +178,8 @@ export default async function Home() {
 
       <div className="mx-4 mt-4 grid grid-cols-2 gap-3">
         <Link href="/dons" className="rounded-3xl bg-[#F0D77A] p-5 font-bold text-[#1e0b45] shadow-lg">Soutenir le ministère →</Link>
-                <Link href="/priere" className="rounded-3xl bg-[#24094f] p-5 font-bold text-white shadow-lg">Demander une prière →</Link>
-
-" className="rounded-3xl bg-[#24094f] p-5 font-bold text-white shadow-lg">Demander une prière →</Link>
+        <Link href="/priere" className="rounded-3xl bg-[#24094f] p-5 font-bold text-white shadow-lg">Demander une prière →</Link>
       </div>
     </main>
   );
 }
-   
