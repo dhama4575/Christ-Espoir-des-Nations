@@ -1,4 +1,12 @@
+import Link from "next/link";
 import { MINISTRY } from "@/lib/site";
+
+const LIENS = [
+  { href: "/temoignages", label: "Témoignages" },
+  { href: "/priere", label: "Prière" },
+  { href: "/evenements", label: "Événements" },
+  { href: "/contact", label: "Contact" },
+];
 
 export default function Footer() {
   return (
@@ -7,6 +15,11 @@ export default function Footer() {
       <div className="mx-auto max-w-6xl px-5 py-12 text-center">
         <p className="font-display text-2xl text-[#F0D77A]">{MINISTRY.name}</p>
         <p className="mt-3 text-sm italic text-white/80">« {MINISTRY.slogan} »</p>
+        <nav aria-label="Liens utiles" className="mt-6 flex flex-wrap justify-center gap-2">
+          {LIENS.map((l) => (
+            <Link key={l.href} href={l.href} className="rounded-full border border-white/25 px-4 py-2 text-sm font-semibold text-white">{l.label}</Link>
+          ))}
+        </nav>
         <p className="mt-6 text-xs text-white/60">Ministère fondé en {MINISTRY.founded} · © {new Date().getFullYear()} CEN</p>
       </div>
     </footer>
