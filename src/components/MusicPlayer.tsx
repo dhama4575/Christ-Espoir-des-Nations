@@ -18,6 +18,13 @@ const CATS = [
   { key: "chorale", label: "Chorales" },
   { key: "production", label: "Productions du ministère" },
 ];
+const VIEWS = [
+  { key: "titres", label: "Titres" },
+  { key: "nouveautes", label: "Nouveautés" },
+  { key: "singles", label: "Singles" },
+  { key: "albums", label: "Albums" },
+  { key: "artistes", label: "Artistes" },
+];
 
 const ICONS = {
   play: "M8 5.5v13l11-6.5z",
@@ -57,8 +64,10 @@ function fmt(s: number): string {
 
 export default function MusicPlayer({ tracks, albums, playlists }: { tracks: Track[]; albums: Album[]; playlists: Playlist[] }) {
   const audio = useRef<HTMLAudioElement>(null);
+  const [view, setView] = useState("titres");
   const [cat, setCat] = useState("all");
   const [albumId, setAlbumId] = useState("all");
+  const [artist, setArtist] = useState("all");
   const [playlistId, setPlaylistId] = useState("all");
   const [queue, setQueue] = useState<string[]>([]);
   const [current, setCurrent] = useState<string | null>(null);
@@ -71,6 +80,7 @@ export default function MusicPlayer({ tracks, albums, playlists }: { tracks: Tra
   const [volume, setVolume] = useState(1);
 
   const byId = useMemo(() => new Map(tracks.map((t) => [t.id, t])), [tracks]);
+  const artists = useMemo(() => Array.from(new Set(tracks.map((t) => t.artist ?? ""))).filter(Boolean).sort(), [tracks]);
 
   const list = useMemo(() => {
     let l: Track[] = tracks;
@@ -80,8 +90,11 @@ export default function MusicPlayer({ tracks, albums, playlists }: { tracks: Tra
     }
     if (cat !== "all") l = l.filter((t) => t.category === cat);
     if (albumId !== "all") l = l.filter((t) => t.album_id === albumId);
+    if (artist !== "all") l = l.filter((t) => t.artist === artist);
+    if (view === "singles") l = l.filter((t) => !t.album_id);
+    if (view === "nouveautes") l = l.slice(0, 10);
     return l;
-  }, [tracks, playlists, byId, cat, albumId, playlistId]);
+  }, [tracks, playlists, byId, cat, albumId, artist, playlistId, view]);
 
   const track = current ? byId.get(current) ?? null : null;
 
@@ -89,6 +102,8 @@ export default function MusicPlayer({ tracks, albums, playlists }: { tracks: Tra
     const a = audio.current;
     if (!a || !track) return;
     setErr(false);
+    setTime(0);
+    setDur(0);
     a.src = track.audio_url;
     a.play().catch(() => setPlaying(false));
   }, [track]);
@@ -96,6 +111,13 @@ export default function MusicPlayer({ tracks, albums, playlists }: { tracks: Tra
   useEffect(() => {
     if (audio.current) audio.current.volume = volume;
   }, [volume]);
+
+  function ouvrir(v: string) {
+    setView(v);
+    setAlbumId("all");
+    setArtist("all");
+    setPlaylistId("all");
+  }
 
   function playTrack(id: string) {
     setQueue(list.map((t) => t.id));
@@ -157,61 +179,85 @@ export default function MusicPlayer({ tracks, albums, playlists }: { tracks: Tra
 
   const chip = (on: boolean) => "shrink-0 rounded-full px-4 py-2 text-xs font-semibold " + (on ? "bg-[#F0D77A] text-[#1e0b45]" : "bg-white/10 text-white");
   const round = (on: boolean) => "flex h-10 w-10 shrink-0 items-center justify-center rounded-full " + (on ? "text-[#F0D77A]" : "text-white/80");
-  const field = "w-full rounded-full bg-white/10 px-4 py-3 text-sm text-white outline-none";
+  const grille = (view === "albums" && albumId === "all") || (view === "artistes" && artist === "all");
+  const filtre = albumId !== "all" ? albums.find((a) => a.id === albumId)?.title : artist !== "all" ? artist : null;
 
   return (
     <div data-lecteur className={track ? "pb-44" : ""}>
       <div className="rounded-3xl bg-gradient-to-b from-[#3b0f8c] via-[#1e0b45] to-[#0f0a1f] p-4 text-white shadow-2xl">
-        <div className="flex gap-2 overflow-x-auto pb-2">
+        <div className="flex gap-5 overflow-x-auto border-b border-white/10">
+          {VIEWS.map((v) => (
+            <button key={v.key} type="button" onClick={() => ouvrir(v.key)}
+              className={"shrink-0 border-b-2 pb-3 text-sm font-bold " + (view === v.key ? "border-[#F0D77A] text-white" : "border-transparent text-white/50")}>{v.label}</button>
+          ))}
+        </div>
+
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
           {CATS.map((c) => <button key={c.key} type="button" onClick={() => setCat(c.key)} className={chip(cat === c.key)}>{c.label}</button>)}
         </div>
 
-        {(albums.length > 0 || playlists.length > 0) && (
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <select value={albumId} onChange={(e) => setAlbumId(e.target.value)} className={field} aria-label="Album">
-              <option className="text-black" value="all">Albums</option>
-              {albums.map((a) => <option className="text-black" key={a.id} value={a.id}>{a.title}</option>)}
-            </select>
-            <select value={playlistId} onChange={(e) => setPlaylistId(e.target.value)} className={field} aria-label="Playlist">
-              <option className="text-black" value="all">Playlists</option>
-              {playlists.map((p) => <option className="text-black" key={p.id} value={p.id}>{p.title}</option>)}
-            </select>
-          </div>
+        {playlists.length > 0 && view === "titres" && (
+          <select value={playlistId} onChange={(e) => setPlaylistId(e.target.value)} aria-label="Playlist" className="mt-2 w-full rounded-full bg-white/10 px-4 py-3 text-sm text-white">
+            <option className="text-black" value="all">Toutes les playlists</option>
+            {playlists.map((p) => <option className="text-black" key={p.id} value={p.id}>{p.title}</option>)}
+          </select>
         )}
 
-        <div className="mt-4 flex items-center justify-between">
-          <span className="text-sm text-white/60">{list.length} titre{list.length > 1 ? "s" : ""}</span>
-          <div className="flex items-center gap-2">
-            <button type="button" aria-label="Aléatoire" aria-pressed={shuffle} onClick={() => setShuffle(!shuffle)} className={round(shuffle)}><Icon name="shuffle" /></button>
-            <button type="button" aria-label="Répéter" aria-pressed={repeat} onClick={() => setRepeat(!repeat)} className={round(repeat)}><Icon name="repeat" /></button>
-            <button type="button" aria-label={playing ? "Pause" : "Lecture"} onClick={toggle} className="flex h-14 w-14 items-center justify-center rounded-full bg-[#F0D77A] text-[#1e0b45]"><Icon name={playing ? "pause" : "play"} size={26} /></button>
-          </div>
-        </div>
-
-        {list.length === 0 && <p className="py-8 text-center text-sm text-white/60">Aucun morceau pour le moment.</p>}
-
-        <ul className="mt-3">
-          {list.map((t) => (
-            <li key={t.id} className={"flex items-center rounded-2xl " + (t.id === current ? "bg-white/10" : "")}>
-              <button type="button" onClick={() => playTrack(t.id)} className="flex min-w-0 grow items-center gap-3 p-2 text-left active:scale-[0.98]">
-                <Cover url={t.cover_url} size="h-14 w-14" />
-                <span className="min-w-0 grow">
-                  <span className={"block truncate font-semibold " + (t.id === current ? "text-[#F0D77A]" : "text-white")}>{t.title}</span>
-                  <span className="block truncate text-xs text-white/60">{t.artist ?? t.church ?? "CEN MUSIC"}</span>
-                </span>
-                <span className="text-white/70"><Icon name={t.id === current && playing ? "pause" : "play"} size={18} /></span>
+        {grille ? (
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {view === "albums" && albums.map((a) => (
+              <button key={a.id} type="button" onClick={() => setAlbumId(a.id)} className="text-left">
+                <Cover url={a.cover_url} size="aspect-square w-full" />
+                <span className="mt-2 block truncate text-sm font-bold">{a.title}</span>
+                <span className="block truncate text-xs text-white/60">{a.artist ?? "CEN MUSIC"}</span>
               </button>
-              <Link href={`/music/${t.id}`} aria-label={"Page et partage : " + t.title} className={round(false)}><Icon name="share" size={18} /></Link>
-            </li>
-          ))}
-        </ul>
+            ))}
+            {view === "artistes" && artists.map((n) => (
+              <button key={n} type="button" onClick={() => setArtist(n)} className="text-center">
+                <Cover url={tracks.find((t) => t.artist === n && t.cover_url)?.cover_url ?? null} size="aspect-square w-full !rounded-full" />
+                <span className="mt-2 block truncate text-sm font-bold">{n}</span>
+              </button>
+            ))}
+            {((view === "albums" && albums.length === 0) || (view === "artistes" && artists.length === 0)) && (
+              <p className="col-span-full py-8 text-center text-sm text-white/60">Rien à afficher pour le moment.</p>
+            )}
+          </div>
+        ) : (
+          <>
+            {filtre && <button type="button" onClick={() => { setAlbumId("all"); setArtist("all"); }} className="mt-4 text-sm font-bold text-[#F0D77A]">‹ {filtre}</button>}
+            <div className="mt-4 flex items-center justify-between">
+              <span className="text-sm text-white/60">{list.length} titre{list.length > 1 ? "s" : ""}</span>
+              <div className="flex items-center gap-2">
+                <button type="button" aria-label="Aléatoire" aria-pressed={shuffle} onClick={() => setShuffle(!shuffle)} className={round(shuffle)}><Icon name="shuffle" /></button>
+                <button type="button" aria-label="Répéter" aria-pressed={repeat} onClick={() => setRepeat(!repeat)} className={round(repeat)}><Icon name="repeat" /></button>
+                <button type="button" aria-label="Tout lire" onClick={() => list[0] && playTrack(list[0].id)} className="flex h-14 w-14 items-center justify-center rounded-full bg-[#F0D77A] text-[#1e0b45]"><Icon name="play" size={26} /></button>
+              </div>
+            </div>
+            {list.length === 0 && <p className="py-8 text-center text-sm text-white/60">Aucun morceau pour le moment.</p>}
+            <ul className="mt-3">
+              {list.map((t) => (
+                <li key={t.id} className={"flex items-center rounded-2xl " + (t.id === current ? "bg-white/10" : "")}>
+                  <button type="button" onClick={() => playTrack(t.id)} className="flex min-w-0 grow items-center gap-3 p-2 text-left active:scale-[0.98]">
+                    <Cover url={t.cover_url} size="h-14 w-14" />
+                    <span className="min-w-0 grow">
+                      <span className={"block truncate font-semibold " + (t.id === current ? "text-[#F0D77A]" : "text-white")}>{t.title}</span>
+                      <span className="block truncate text-xs text-white/60">{t.artist ?? t.church ?? "CEN MUSIC"}</span>
+                    </span>
+                    <span className="text-white/70"><Icon name={t.id === current && playing ? "pause" : "play"} size={18} /></span>
+                  </button>
+                  <Link href={`/music/${t.id}`} aria-label={"Page et partage : " + t.title} className={round(false)}><Icon name="share" size={18} /></Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
 
       <audio ref={audio} preload="none"
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
         onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => setDur(e.currentTarget.duration)}
-        onError={() => setErr(true)} onEnded={ended} />
+        onError={() => { setErr(true); setPlaying(false); }} onEnded={ended} />
 
       {track && (
         <div className="fixed inset-x-2 mx-auto max-w-xl rounded-2xl bg-[#1e0b45]/95 p-3 text-white shadow-2xl backdrop-blur"
@@ -220,7 +266,7 @@ export default function MusicPlayer({ tracks, albums, playlists }: { tracks: Tra
             <Cover url={track.cover_url} size="h-12 w-12" />
             <div className="min-w-0 grow">
               <p className="truncate text-sm font-semibold">{track.title}</p>
-              <p className="truncate text-xs text-white/60">{err ? "Lecture impossible" : track.artist ?? "CEN MUSIC"}</p>
+              <p className="truncate text-xs text-white/60">{err ? "Audio indisponible" : track.artist ?? "CEN MUSIC"}</p>
             </div>
             <button type="button" onClick={() => partager(track)} aria-label="Partager sur WhatsApp" className={round(false)}><Icon name="share" size={18} /></button>
             <button type="button" onClick={prev} aria-label="Précédent" className={round(false)}><Icon name="prev" /></button>
@@ -231,10 +277,10 @@ export default function MusicPlayer({ tracks, albums, playlists }: { tracks: Tra
             <span>{fmt(time)}</span>
             <input type="range" min={0} max={dur || 0} step={1} value={Math.min(time, dur || 0)} aria-label="Progression"
               onChange={(e) => { if (audio.current) audio.current.currentTime = Number(e.target.value); }}
-              className="h-1 grow accent-[#F0D77A]" />
+              className="h-1 min-w-0 grow accent-[#F0D77A]" />
             <span>{fmt(dur)}</span>
             <input type="range" min={0} max={1} step={0.05} value={volume} aria-label="Volume"
-              onChange={(e) => setVolume(Number(e.target.value))} className="hidden h-1 w-20 accent-[#F0D77A] sm:block" />
+              onChange={(e) => setVolume(Number(e.target.value))} className="h-1 w-16 accent-[#F0D77A]" />
           </div>
         </div>
       )}
