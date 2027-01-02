@@ -1,5 +1,6 @@
 import Link from "next/link";
 import GlobalPlayer from "@/components/GlobalPlayer";
+import Compteur from "@/components/Compteur";
 import { MINISTRY } from "@/lib/site";
 
 const LIENS = [
@@ -28,6 +29,7 @@ export default function Footer() {
         </div>
       </footer>
       <GlobalPlayer />
+      <Compteur />
     </>
   );
 }
