@@ -3,6 +3,7 @@ import GlobalPlayer from "@/components/GlobalPlayer";
 import { MINISTRY } from "@/lib/site";
 
 const LIENS = [
+  { href: "/artiste", label: "Espace artiste" },
   { href: "/calendrier", label: "Calendrier" },
   { href: "/evenements", label: "Événements" },
   { href: "/temoignages", label: "Témoignages" },
