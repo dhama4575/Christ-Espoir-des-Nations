@@ -2,9 +2,10 @@ import Link from "next/link";
 import { MINISTRY } from "@/lib/site";
 
 const LIENS = [
+  { href: "/calendrier", label: "Calendrier" },
+  { href: "/evenements", label: "Événements" },
   { href: "/temoignages", label: "Témoignages" },
   { href: "/priere", label: "Prière" },
-  { href: "/evenements", label: "Événements" },
   { href: "/contact", label: "Contact" },
 ];
 
