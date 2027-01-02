@@ -50,7 +50,7 @@ export default function GlobalPlayer() {
 
   return (
     <div data-lecteur data-zoom>
-      <style>{"body > footer { padding-bottom: 180px !important; }"}</style>
+           <style>{"body > footer { padding-bottom: 180px !important; } [data-lecteur] > div[style*='left: 8px'] { display: none !important; }"}</style>
       {!open && (
         <div className="fixed inset-x-2 mx-auto max-w-xl rounded-2xl bg-[#1e0b45]/95 p-2 text-white shadow-2xl backdrop-blur" style={{ bottom: "calc(env(safe-area-inset-bottom) + 70px)", zIndex: 860 }}>
           <div className="flex items-center gap-2">
