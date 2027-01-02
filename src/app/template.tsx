@@ -30,7 +30,6 @@ function Publicite() {
       setPub(v);
       setLink(v.link ?? "");
       const { data: roles } = await sb.from("user_roles").select("role");
-      setAdmin(Boolean(roles?.some((r: { role: string }) => r.role === "super_admin" || r.role === "international")));
     })();
   }, []);
 
