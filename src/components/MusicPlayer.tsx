@@ -120,4 +120,18 @@ export default function MusicPlayer({ tracks, albums, playlists }: { tracks: Tra
                 <button type="button" onClick={() => playQueue(list, t.id)} className="flex min-w-0 grow items-center gap-3 p-2 text-left active:scale-[0.98]">
                   <Cover url={t.cover_url} size="h-14 w-14" />
                   <span className="min-w-0 grow">
-                    
+                                        <span className={"block truncate font-semibold " + (t.id === current ? "text-[#F0D77A]" : "text-white")}>{t.title}</span>
+                    <span className="block truncate text-xs text-white/60">{t.artist ?? t.church ?? "CEN MUSIC"}</span>
+                  </span>
+                  <span className="text-xs text-white/60">{t.id === current && p.playing ? "En cours" : ""}</span>
+                </button>
+                <Link href={`/music/${t.id}`} aria-label={"Détails et partage : " + t.title} className="px-3 py-3 text-lg text-white/70">⋯</Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
